@@ -1,0 +1,15 @@
+{
+  "name": "کلمه‌پیچ — نبرد واژه‌ها",
+  "short_name": "کلمه‌پیچ",
+  "description": "بازی سریع و رقابتی مرتب کردن کلمه‌های به‌هم‌ریخته",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04112e",
+  "theme_color": "#071a43",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

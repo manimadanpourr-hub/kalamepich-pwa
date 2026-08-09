@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>کلمه‌پیچ</title>
+<style>
+@font-face{font-family:Vazir;src:url(vazir-medium.woff2) format("woff2");font-weight:400 600;font-display:block}
+@font-face{font-family:Vazir;src:url(vazir-bold.woff2) format("woff2");font-weight:700 900;font-display:block}
+:root{
+  --sky:#4BA6FF; --blue:#1668CC; --sign:#0B5FB8; --deep:#0A3D7A;
+  --bg0:#020A18; --bg1:#06254B;
+  --gold:#FFD36E; --gold2:#F59A16; --goldD:#B26206;
+  --ok:#3BE0A8; --bad:#FF6178;
+  --ink:#F0F7FF; --dim:#93B4D9; --dim2:#6B8CB3;
+  --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.11);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;font:inherit}
+html,body{height:100%;width:100%;overflow:hidden;position:fixed;inset:0}
+body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  font-size:16px;font-weight:600;line-height:1.55;color:var(--ink);
+  background:#020A18;overscroll-behavior:none;touch-action:manipulation;
+  text-rendering:optimizeLegibility}
+
+/* ---------- backdrop ---------- */
+#bg{position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(115% 70% at 50% -8%, #2E86E0 0%, #0E4C93 32%, #06254B 62%, #020A18 100%)}
+#bg::before{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.2px);
+  background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(72% 52% at 50% 12%,#000,transparent 78%);
+          mask-image:radial-gradient(72% 52% at 50% 12%,#000,transparent 78%);opacity:.5}
+#bg::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(120% 88% at 50% 42%,transparent 38%,rgba(1,6,16,.72) 100%)}
+#glow{position:fixed;left:50%;top:-24vh;width:170vw;height:66vh;transform:translateX(-50%);
+  background:radial-gradient(50% 50% at 50% 50%,rgba(90,175,255,.42),transparent 68%);
+  filter:blur(26px);z-index:0;animation:breathe 7.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:.92}}
+
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;
+  padding:calc(var(--st) + 12px) 16px calc(var(--sb) + 14px);gap:11px}
+.screen.on{display:flex;animation:sIn .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes sIn{from{opacity:0;transform:translateY(16px) scale(.984)}to{opacity:1;transform:none}}
+
+.row{display:flex;align-items:center;gap:9px}
+.grow{flex:1;min-width:0;min-height:0}
+.col{display:flex;flex-direction:column}
+
+/* ---------- primitives ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chip b{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+
+.btn{position:relative;border:0;border-radius:19px;padding:15px 18px;
+  font-size:16.5px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--blue) 60%,#0F58AE 100%);
+  box-shadow:0 5px 0 var(--deep), 0 12px 26px rgba(2,12,30,.55),
+             inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.18);
+  transition:transform .08s ease, box-shadow .08s ease}
+.btn:active{transform:translateY(5px);
+  box-shadow:0 0 0 var(--deep),0 3px 8px rgba(2,12,30,.5),inset 0 1.5px 0 rgba(255,255,255,.3)}
+.btn.gold{color:#3D2400;
+  background:linear-gradient(180deg,#FFE29B 0%,var(--gold) 42%,var(--gold2) 100%);
+  box-shadow:0 5px 0 var(--goldD),0 12px 26px rgba(2,12,30,.55),
+             inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(120,60,0,.2)}
+.btn.gold:active{box-shadow:0 0 0 var(--goldD),0 3px 8px rgba(2,12,30,.5),inset 0 1.5px 0 rgba(255,255,255,.5)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn.ghost:active{transform:scale(.965);box-shadow:none}
+.btn:disabled{opacity:.38;pointer-events:none}
+
+.ico{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--card);border:1px solid var(--line);font-size:18px;cursor:pointer;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .1s}
+.ico:active{transform:scale(.89)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 10px 30px rgba(1,6,18,.4)}
+
+/* ---------- HOME ---------- */
+#home{justify-content:center;gap:0;padding-top:calc(var(--st) + 8px)}
+
+.sign{position:relative;display:flex;flex-direction:column;align-items:center;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.62))}
+.signFace{background:#fff;border-radius:9px;padding:7px;transform:rotate(-1.1deg)}
+.signInner{background:linear-gradient(172deg,#1A72CE 0%,#0B5FB8 55%,#084E9B 100%);
+  border-radius:6px 30px 30px 6px;padding:16px 26px 18px;position:relative;overflow:hidden;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3), inset 0 -18px 34px rgba(0,0,0,.2)}
+.signInner::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(106deg,transparent 32%,rgba(255,255,255,.2) 47%,transparent 60%);
+  transform:translateX(-130%);animation:sweep 5.5s ease-in-out 1.2s infinite}
+@keyframes sweep{0%{transform:translateX(-130%)}28%,100%{transform:translateX(130%)}}
+.signInner h1{font-size:clamp(30px,9.6vw,44px);font-weight:900;color:#fff;line-height:1.25;
+  letter-spacing:-.5px;text-shadow:0 3px 10px rgba(0,3,12,.35);white-space:nowrap}
+.posts{width:78%;height:38px;position:relative;margin-top:-2px}
+.posts i{position:absolute;top:0;bottom:0;width:7px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,#274966,#4E7A9E)}
+.posts i:nth-child(1){right:13%}
+.posts i:nth-child(2){left:13%}
+.posts u{position:absolute;right:10%;left:10%;top:12px;height:5px;border-radius:3px;
+  background:linear-gradient(90deg,#22415C,#456885,#22415C);text-decoration:none}
+
+.tagline{margin-top:16px;text-align:center;color:var(--dim);font-size:13.5px;font-weight:700}
+.tagline b{color:#fff;font-weight:800}
+
+.homeCard{margin-top:20px;padding:14px 8px;display:flex}
+.stat{flex:1;text-align:center;position:relative}
+.stat+.stat::before{content:"";position:absolute;right:0;top:14%;height:72%;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.16),transparent)}
+.stat b{display:block;font-size:20px;font-weight:900;color:#fff;line-height:1.25;
+  font-variant-numeric:tabular-nums}
+.stat.g b{color:var(--gold)}
+.stat i{font-style:normal;display:block;font-size:11px;color:var(--dim2);font-weight:700;margin-top:1px}
+
+.homeBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.homeBtns .btn:first-child{grid-column:1/-1;font-size:19px;padding:17px}
+.homeBtns .btn{font-size:14.5px;padding:13px 10px}
+
+/* ---------- GAME ---------- */
+#game{gap:9px}
+.topbar{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.tbar{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.tbar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--ok),#9BF0D4);
+  box-shadow:0 0 12px rgba(59,224,168,.55);transition:width .35s linear,background .3s}
+.tbar.warn i{background:linear-gradient(90deg,var(--bad),#FFA3B0);box-shadow:0 0 12px rgba(255,97,120,.6)}
+
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,3.2vh,26px)}
+.hintline{text-align:center;color:var(--dim2);font-size:12.5px;font-weight:700}
+.hintline b{color:var(--gold)}
+
+.frame{background:#fff;border-radius:9px;padding:7px;flex:0 0 auto;
+  box-shadow:0 20px 46px rgba(1,6,18,.62)}
+.board{background:linear-gradient(172deg,#1A72CE 0%,#0B5FB8 55%,#084E9B 100%);
+  border-radius:6px 30px 30px 6px;padding:22px 14px;min-height:30vh;
+  display:flex;flex-direction:column;gap:clamp(16px,3vh,34px);align-items:center;justify-content:center;position:relative;overflow:hidden;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3), inset 0 -18px 34px rgba(0,0,0,.2);
+  transition:background .5s}
+.board::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(106deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 62%);
+  transform:translateX(-130%)}
+.board.shine::before{animation:sweep1 1s ease-out}
+@keyframes sweep1{to{transform:translateX(130%)}}
+.scrambleLine{position:relative;z-index:1;width:100%;padding:0 3%;text-align:center;direction:rtl;
+  color:#fff;font-size:clamp(24px,5vw,56px);font-weight:900;line-height:1.65;word-spacing:.28em;
+  text-shadow:0 3px 10px rgba(0,20,60,.34);transition:.25s}
+.scrambleLine.hide{display:none}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;width:100%}
+.slot{min-width:calc(var(--u)*1.4);height:calc(var(--u)*1.55);border-radius:10px;
+  border:2px dashed rgba(255,255,255,.34);background:rgba(255,255,255,.08);
+  display:grid;place-items:center;padding:0 7px;transition:.18s}
+.slot.filled{border-color:transparent;background:transparent}
+.slot .txt{font-size:var(--u);font-weight:900;color:#fff;line-height:1.4;white-space:nowrap;
+  text-shadow:0 2px 7px rgba(0,3,12,.35)}
+.slot .txt.gh{visibility:hidden}
+.slot.pop{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.55);opacity:0}100%{transform:scale(1);opacity:1}}
+.board.wrong{animation:shake .42s}
+@keyframes shake{0%,100%{transform:none}18%{transform:translateX(-10px)}
+  38%{transform:translateX(10px)}58%{transform:translateX(-7px)}78%{transform:translateX(7px)}}
+.board.win{background:linear-gradient(172deg,#17BE8C,#0A8060)}
+.solved{font-size:var(--u);font-weight:900;color:#fff;text-align:center;line-height:1.5;
+  text-shadow:0 2px 9px rgba(0,3,12,.4)}
+
+.tray{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;
+  min-height:calc(var(--u)*3.6);padding:2px}
+.tile{border-radius:15px;padding:0 calc(var(--u)*.46);height:calc(var(--u)*1.68);
+  display:grid;place-items:center;font-size:var(--u);font-weight:900;line-height:1;
+  white-space:nowrap;color:#08305A;cursor:pointer;
+  background:linear-gradient(180deg,#FFFFFF 0%,#E2EDFA 55%,#C9DDF3 100%);
+  box-shadow:0 4px 0 #93B2D4, 0 9px 18px rgba(1,6,18,.42),
+             inset 0 1.5px 0 rgba(255,255,255,.95);
+  transition:transform .1s,opacity .2s;animation:pop .3s backwards}
+.tile:active{transform:translateY(4px);box-shadow:0 0 0 #93B2D4,0 3px 8px rgba(1,6,18,.4)}
+.tile.used{opacity:0;pointer-events:none;transform:scale(.5)}
+
+.powers{display:flex;gap:9px;justify-content:center;flex:0 0 auto}
+.pw{flex:1;max-width:112px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:9px 4px;text-align:center;cursor:pointer;transition:transform .1s;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.pw:active{transform:scale(.93)}
+.pw span{font-size:20px;display:block;line-height:1.2}
+.pw i{font-style:normal;display:block;font-size:10.5px;color:var(--dim2);font-weight:700}
+.pw b{font-size:11px;color:var(--gold);font-weight:800}
+.pw.off{opacity:.38}
+
+/* ---------- MODAL ---------- */
+.mask{position:fixed;inset:0;z-index:20;background:rgba(1,6,16,.8);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex;animation:sIn .25s}
+.modal{width:100%;max-width:400px;text-align:center;padding:22px 18px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(24,74,136,.98),rgba(6,26,52,.99));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.16);
+  animation:mIn .4s cubic-bezier(.2,1.3,.4,1)}
+@keyframes mIn{from{transform:scale(.84) translateY(22px);opacity:0}to{transform:none;opacity:1}}
+.modal h2{font-size:24px;font-weight:900;margin-bottom:3px}
+.modal .sub{color:var(--dim);font-size:13.5px;margin-bottom:15px;font-weight:700}
+.stars{display:flex;justify-content:center;gap:12px;margin:4px 0 14px}
+.stars span{font-size:40px;filter:grayscale(1) brightness(.42);transform:scale(.68);
+  transition:.45s cubic-bezier(.2,1.6,.4,1)}
+.stars span.on{filter:none;transform:scale(1);text-shadow:0 0 22px rgba(255,211,110,.9)}
+.rows{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+.lrow{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;
+  background:rgba(255,255,255,.055);border-radius:14px;padding:10px 14px}
+.lrow b{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
+.lrow.tot{background:rgba(255,211,110,.15);border:1px solid rgba(255,211,110,.32)}
+
+/* ---------- LISTS ---------- */
+.head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.head h1{font-size:20px;font-weight:900;flex:1}
+.tabs{display:flex;gap:5px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  padding:4px;border-radius:17px;flex:0 0 auto}
+.tab{flex:1;text-align:center;padding:9px 4px;border-radius:13px;font-size:13px;font-weight:800;
+  color:var(--dim2);cursor:pointer;transition:.18s}
+.tab.on{color:#fff;background:linear-gradient(180deg,var(--sky),var(--blue));
+  box-shadow:0 3px 10px rgba(1,6,18,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.list{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;
+  overflow:hidden;justify-content:flex-start}
+.lb{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:17px;padding:9px 12px;animation:sIn .32s backwards;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.lb .rk{width:30px;text-align:center;font-weight:900;font-size:14px;color:var(--dim2);flex:0 0 auto;
+  font-variant-numeric:tabular-nums}
+.lb .av{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:rgba(255,255,255,.1);flex:0 0 auto}
+.lb .nm{flex:1;min-width:0;font-size:14px;font-weight:800;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.lb .nm i{display:block;font-style:normal;font-size:10.5px;color:var(--dim2);font-weight:700}
+.lb .sc{font-size:15px;font-weight:900;color:var(--gold);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.lb.me{background:linear-gradient(90deg,rgba(255,211,110,.22),rgba(255,211,110,.06));
+  border-color:rgba(255,211,110,.45)}
+.lb.top1 .rk,.lb.top2 .rk,.lb.top3 .rk{font-size:20px}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;flex:0 0 auto;
+  color:var(--dim2);font-size:13px;font-weight:800}
+
+.ach{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);
+  border-radius:17px;padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.ach.locked{opacity:.4}
+.ach .em{font-size:23px;width:38px;text-align:center;flex:0 0 auto}
+.ach .t{flex:1;min-width:0}
+.ach .t b{display:block;font-size:13.5px;font-weight:800}
+.ach .t i{font-style:normal;font-size:11px;color:var(--dim2);font-weight:700}
+
+/* ---------- fx ---------- */
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 92px);
+  transform:translateX(-50%) translateY(20px);
+  background:rgba(4,16,34,.96);border:1px solid var(--line);color:#fff;
+  padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:800;z-index:60;
+  opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;max-width:92vw;
+  box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#fx{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.conf{position:absolute;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(114vh) rotate(760deg);opacity:.12}}
+.float{position:absolute;font-weight:900;font-size:25px;color:var(--gold);
+  text-shadow:0 2px 12px rgba(0,0,0,.65);animation:fl 1.1s ease-out forwards}
+@keyframes fl{0%{opacity:0;transform:translateY(0) scale(.6)}
+  25%{opacity:1;transform:translateY(-26px) scale(1.15)}
+  100%{opacity:0;transform:translateY(-92px) scale(.95)}}
+.combo{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:55;
+  font-size:46px;font-weight:900;color:var(--gold);pointer-events:none;
+  text-shadow:0 4px 24px rgba(0,0,0,.75);animation:cb .85s ease-out forwards}
+@keyframes cb{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-12deg)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(3deg)}
+  100%{opacity:0;transform:translate(-50%,-92%) scale(1)}}
+
+@media (max-height:680px){
+  .signInner h1{font-size:30px}
+  .homeCard{margin-top:14px}.homeBtns{margin-top:12px}
+  .homeBtns .btn:first-child{font-size:17px;padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="glow"></div>
+
+<!-- ======== HOME ======== -->
+<div class="screen on" id="home">
+  <div class="grow"></div>
+  <div class="sign">
+    <div class="signFace"><div class="signInner"><h1>کلم هپیچ</h1></div></div>
+    <div class="posts"><i></i><i></i><u></u></div>
+  </div>
+  <div class="tagline">تابلو را درست بخوان: <b>کلمه‌پیچ</b><br>تکه‌ها را بچین تا جمله معنا بگیرد</div>
+  <div class="card homeCard">
+    <div class="stat"><b id="hLv">۱</b><i>مرحله</i></div>
+    <div class="stat g"><b id="hSc">۰</b><i>امتیاز</i></div>
+    <div class="stat g"><b id="hCo">۰</b><i>سکه</i></div>
+    <div class="stat"><b id="hRk">🥉</b><i>رتبه</i></div>
+  </div>
+  <div class="homeBtns">
+    <button class="btn gold" onclick="G.play()">شروع مرحله <span id="hLv2">۱</span> ◀</button>
+    <button class="btn" onclick="G.daily()">🎯 چالش روزانه</button>
+    <button class="btn" onclick="G.show('lead');G.drawLead()">🏆 لیدربورد</button>
+    <button class="btn ghost" onclick="G.show('ach');G.drawAch()">🏅 دستاوردها</button>
+    <button class="btn ghost" onclick="G.openProfile()">👤 پروفایل</button>
+  </div>
+  <div class="grow"></div>
+</div>
+
+<!-- ======== GAME ======== -->
+<div class="screen" id="game">
+  <div class="topbar">
+    <div class="ico" onclick="G.quit()">✕</div>
+    <div class="chip" id="gLv">مرحله ۱</div>
+    <div class="chip">💰<b id="gCo">۰</b></div>
+    <div class="chip">⭐<b id="gSc">۰</b></div>
+  </div>
+  <div class="row">
+    <div class="tbar" id="tbar"><i style="width:100%"></i></div>
+    <span class="chip">⏱<b id="gTime">۶۰</b></span>
+  </div>
+
+  <div class="stage">
+    <div class="hintline">موضوع: <b id="gCat">—</b> <span id="gCnt"></span></div>
+    <div class="frame"><div class="board" id="board"><div class="scrambleLine" id="scrambleLine"></div><div class="slots" id="slots"></div></div></div>
+    <div class="tray" id="tray"></div>
+  </div>
+
+  <div class="powers">
+    <div class="pw" id="pwHint" onclick="G.pHint()"><span>💡</span><i>راهنما</i><b>۳۰</b></div>
+    <div class="pw" id="pwTime" onclick="G.pTime()"><span>⏰</span><i>+۲۰ ثانیه</i><b>۲۵</b></div>
+    <div class="pw" id="pwMix" onclick="G.pMix()"><span>🔀</span><i>بُر زدن</i><b>رایگان</b></div>
+    <div class="pw" id="pwSkip" onclick="G.pSkip()"><span>⏭</span><i>رد کردن</i><b>۶۰</b></div>
+  </div>
+</div>
+
+<!-- ======== LEADERBOARD ======== -->
+<div class="screen" id="lead">
+  <div class="head">
+    <div class="ico" onclick="G.show('home')">→</div><h1>🏆 لیدربورد</h1>
+    <div class="chip" id="myRank">—</div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" data-lb="global" onclick="G.lbTab('global')">جهانی</div>
+    <div class="tab" data-lb="week" onclick="G.lbTab('week')">هفتگی</div>
+    <div class="tab" data-lb="friend" onclick="G.lbTab('friend')">دوستان</div>
+  </div>
+  <div class="list" id="lbList"></div>
+  <div class="pager">
+    <div class="ico" onclick="G.lbPage(-1)">›</div>
+    <span id="lbPg">۱ / ۱</span>
+    <div class="ico" onclick="G.lbPage(1)">‹</div>
+  </div>
+</div>
+
+<!-- ======== ACHIEVEMENTS ======== -->
+<div class="screen" id="ach">
+  <div class="head">
+    <div class="ico" onclick="G.show('home')">→</div><h1>🏅 دستاوردها</h1>
+    <div class="chip" id="achCnt">۰/۰</div>
+  </div>
+  <div class="list" id="achList"></div>
+  <div class="pager">
+    <div class="ico" onclick="G.achPage(-1)">›</div>
+    <span id="achPg">۱ / ۱</span>
+    <div class="ico" onclick="G.achPage(1)">‹</div>
+  </div>
+</div>
+
+<!-- ======== MODAL ======== -->
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div id="toast"></div><div id="fx"></div>
+
+<script>
+/* ================= DATA ================= */
+const BANK=[
+ ["کالای دیجیتال",["پنکه رومیزی هوشمند","گوشی همراه هوشمند","ساعت مچی دیجیتال","هدفون بی سیم","لپ تاپ گیمینگ","شارژر سریع خودرو","کیبورد مکانیکی","تلویزیون هوشمند","جاروبرقی رباتیک","ماشین لباسشویی","اسپیکر بلوتوثی","پاوربانک پرظرفیت","مودم اینترنت خانگی","ساعت هوشمند ورزشی","تبلت آموزشی کودکان","چاپگر لیزری رنگی","دوربین عکاسی حرفه ای","یخچال فریزر ساید"]],
+ ["خوردنی",["قهوه ترک تلخ","چای دارچین عسل","کباب کوبیده زعفرانی","قرمه سبزی خانگی","شیرینی نارگیلی","بستنی وانیلی شکلاتی","نان سنگک داغ","سالاد شیرازی تازه","آش رشته نذری","زرشک پلو مرغ","میرزا قاسمی شمالی","حلیم گندم صبحانه","فالوده شیرازی خنک","شربت آلبالو خانگی","دیزی سنگی سنتی"]],
+ ["طبیعت",["دریای خزر شمالی","کوه دماوند بلند","جنگل ابر شاهرود","کویر لوت گرم","آبشار بیشه لرستان","غروب آفتاب ساحلی","باران بهاری ملایم","برف زمستانی سنگین","گل نرگس شیراز","درخت سرو کهنسال","رودخانه زاینده رود","تالاب انزلی زیبا","ستاره باران شب","باغ ارم شیراز"]],
+ ["ورزش",["فوتبال ساحلی ایران","والیبال ملی قهرمان","کشتی فرنگی جهانی","دوچرخه سواری کوهستان","بسکتبال خیابانی","تنیس روی میز","دو ماراتن شهری","وزنه برداری سنگین","شنا قهرمانی آسیا","اسکی روی برف"]],
+ ["شهر و سفر",["میدان نقش جهان","پل طبیعت تهران","بازار وکیل شیراز","تخت جمشید باستانی","مسجد کبود تبریز","برج آزادی تهران","یزد بادگیر خشتی","جزیره کیش مرجانی","قطار سریع السیر","فرودگاه بین المللی","هتل پنج ستاره","کاشان خانه تاریخی"]],
+ ["خانه",["مبل راحتی چرمی","فرش دستباف کاشان","پرده کتان ساده","آینه قدی دیواری","چراغ خواب مطالعه","گلدان سفالی رنگی","میز ناهارخوری چوبی","کمد دیواری بزرگ"]],
+ ["شغل",["مهندس نرم افزار","پزشک متخصص قلب","معلم ریاضی دبیرستان","خلبان هواپیمای مسافربری","آشپز رستوران سنتی","عکاس خبری جنگ","راننده تاکسی شهری","طراح گرافیک خلاق","نویسنده رمان تاریخی","وکیل پایه دادگستری"]],
+ ["حیوانات",["یوزپلنگ ایرانی نایاب","پلنگ برفی البرز","عقاب طلایی کوهستان","دلفین خلیج فارس","اسب اصیل ترکمن","گربه شیرازی سفید","لاک پشت دریایی","گوزن زرد ایرانی","شترمرغ آفریقایی","پروانه رنگین بال"]],
+ ["فرهنگ",["آرامش قبل طوفان","خاطره روزهای کودکی","لبخند صبح زود","موسیقی سنتی ایرانی","کتاب شعر حافظ","فیلم سینمایی کمدی","جشن نوروز باستانی","شب یلدا بلند","سفر بی بازگشت","نقالی شاهنامه خوانی"]],
+];
+const PHRASES=[];BANK.forEach(([c,a])=>a.forEach(p=>PHRASES.push({c,p})));
+
+const NAMES=["آرش","نگین","سپهر","مهسا","کیان","رها","بردیا","ترانه","پویا","الناز","سامان","نیلوفر","کوروش","شیوا","فرزاد","مریم","بهرام","دنیا","اردشیر","پریسا","میلاد","سوگند","کامیار","یاسمن","رستم","آیدا","بابک","گلاره","نوید","هستی","سینا","رویا","فربد","مهتاب","آرمین","شقایق","دانیال","تینا","حامد","سارا","پدرام","لیلا","رامین","نازنین","شایان","بهاره","افشین","پانته آ","مانی","درسا","کسری","رعنا","امیر","هدیه","توماج","ژاله","بهنام","سمیرا","ایمان","فرناز"];
+const AVAT=["🦊","🐼","🦁","🐯","🐨","🐸","🦉","🐳","🦅","🐺","🦄","🐙","🦖","🐝","🦋","🐧","🦌","🐢","🦜","🐊"];
+const TIERS=[[0,"برنز","🥉"],[1500,"نقره","🥈"],[5000,"طلا","🥇"],[14000,"پلاتین","💎"],[32000,"الماس","💠"],[70000,"افسانه‌ای","👑"]];
+const ACHS=[
+ {id:"first",em:"🎉",t:"اولین قدم",d:"مرحله ۱ را تمام کن",f:s=>s.level>1},
+ {id:"l10",em:"🚀",t:"ده تایی",d:"به مرحله ۱۰ برس",f:s=>s.level>=10},
+ {id:"l25",em:"🔥",t:"بیست و پنج",d:"به مرحله ۲۵ برس",f:s=>s.level>=25},
+ {id:"l50",em:"🌟",t:"نیم قرن",d:"به مرحله ۵۰ برس",f:s=>s.level>=50},
+ {id:"sc5k",em:"💰",t:"پنج هزاری",d:"۵۰۰۰ امتیاز جمع کن",f:s=>s.score>=5000},
+ {id:"sc20k",em:"🏦",t:"بیست هزاری",d:"۲۰۰۰۰ امتیاز جمع کن",f:s=>s.score>=20000},
+ {id:"combo5",em:"⚡",t:"زنجیره طلایی",d:"۵ مرحله پشت سر هم بدون خطا",f:s=>s.bestCombo>=5},
+ {id:"combo10",em:"🌪",t:"توفان",d:"زنجیره ۱۰ تایی بساز",f:s=>s.bestCombo>=10},
+ {id:"perfect",em:"💯",t:"بی نقص",d:"۱۰ مرحله سه ستاره",f:s=>s.perfect>=10},
+ {id:"fast",em:"⏱",t:"برق آسا",d:"مرحله‌ای را زیر ۱۰ ثانیه حل کن",f:s=>s.fastest>0&&s.fastest<=10},
+ {id:"nohint",em:"🧠",t:"بدون کمک",d:"۲۰ مرحله بدون راهنما",f:s=>s.noHint>=20},
+ {id:"daily3",em:"📅",t:"پیگیر",d:"۳ چالش روزانه انجام بده",f:s=>s.dailyDone>=3},
+ {id:"rich",em:"🤑",t:"ثروتمند",d:"۵۰۰ سکه داشته باش",f:s=>s.coins>=500},
+ {id:"tier3",em:"🥇",t:"طلایی",d:"به رتبه طلا برس",f:s=>s.score>=5000},
+ {id:"words100",em:"📚",t:"صد کلمه",d:"۱۰۰ تکه را درست بچین",f:s=>s.chunks>=100},
+];
+
+/* ================= UTIL ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const FD="۰۱۲۳۴۵۶۷۸۹";
+const fa=n=>String(n).replace(/\d/g,d=>FD[+d]);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function seeded(s){let x=s>>>0;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function shuffle(a,r=Math.random){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const letters=p=>[...p.replace(/\s+/g,"")];
+
+/* audio */
+let AC=null;
+function beep(f,d=.09,type="sine",g=.06){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),v=AC.createGain();
+    o.type=type;o.frequency.value=f;o.connect(v);v.connect(AC.destination);
+    v.gain.setValueAtTime(g,AC.currentTime);
+    v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.start();o.stop(AC.currentTime+d);}catch(e){}
+}
+const buzz=ms=>{if(S.haptic&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+
+/* ================= STATE ================= */
+const KEY="kalamepich_v1";
+const DEF={name:"بازیکن",avatar:"🦊",level:1,score:0,coins:80,combo:0,bestCombo:0,
+  perfect:0,fastest:0,noHint:0,chunks:0,dailyDone:0,lastDaily:"",achs:[],
+  sound:true,haptic:true,week:0,seed:Math.floor(Math.random()*1e9)};
+let S=load();
+function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{...DEF}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function tier(sc){let t=TIERS[0];for(const x of TIERS)if(sc>=x[0])t=x;return t}
+
+/* ================= FX ================= */
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("on"),1700)}
+function confetti(n=70){const f=$("#fx"),C=["#FFC24B","#1E7BE0","#31D0A0","#FF5C72","#fff","#7BE3C4"];
+  for(let i=0;i<n;i++){const d=document.createElement("div");d.className="conf";
+    d.style.cssText=`left:${Math.random()*100}vw;top:-6vh;background:${C[rnd(0,C.length-1)]};
+      animation-duration:${(1.6+Math.random()*1.5).toFixed(2)}s;animation-delay:${(Math.random()*.5).toFixed(2)}s`;
+    f.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+function floatTxt(txt,x,y,col){const d=document.createElement("div");d.className="float";
+  d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";if(col)d.style.color=col;
+  $("#fx").appendChild(d);setTimeout(()=>d.remove(),1150)}
+function comboFx(t){const d=document.createElement("div");d.className="combo";d.textContent=t;
+  $("#fx").appendChild(d);setTimeout(()=>d.remove(),900)}
+
+/* ================= PUZZLE GEN =================
+   Same trick as the billboard: keep the letter stream, move the word breaks. */
+function makePuzzle(level,seed){
+  const rand=seed?seeded(seed):Math.random;
+  const idx=Math.floor(rand()*PHRASES.length);
+  const {c,p}=PHRASES[idx];
+  const L=letters(p), n=L.length;
+  const words=p.split(/\s+/);
+  const extra=level<13?0:level<25?1:2;
+  let want=Math.min(Math.max(words.length+extra,2),Math.floor(n/2));
+  const orig=[];{let a=0;for(const w of words){a+=[...w].length;orig.push(a)}orig.pop()}
+  let cuts=null;
+  for(let t=0;t<60;t++){
+    const c2=[];const set=new Set();
+    let guard=0;
+    while(c2.length<want-1&&guard++<200){
+      const v=2+Math.floor(rand()*(n-3));
+      if(set.has(v))continue;
+      const s=[...set,v].sort((a,b)=>a-b);
+      const bounds=[0,...s,n];
+      if(bounds.some((b,i)=>i&&(b-bounds[i-1]<2||b-bounds[i-1]>6)))continue;
+      set.add(v);c2.push(v);
+    }
+    const s=[...set].sort((a,b)=>a-b);
+    if(s.length!==want-1)continue;
+    if(s.length===orig.length&&s.every((v,i)=>v===orig[i]))continue; // must differ from real words
+    cuts=s;break;
+  }
+  if(!cuts){cuts=[];const step=Math.max(2,Math.round(n/want));
+    for(let i=step;i<n-1&&cuts.length<want-1;i+=step)cuts.push(i);}
+  const chunks=[];{let a=0;for(const b of [...cuts,n]){chunks.push(L.slice(a,b).join(""));a=b}}
+  const order=shuffle(chunks.map((_,i)=>i),rand);
+  if(order.length>1&&order.every((v,i)=>v===i))order.reverse();
+  return {phrase:p,cat:c,chunks,order,stream:L.join("")};
+}
+
+/* ================= LEADERBOARD (offline sim) ================= */
+function bots(kind){
+  const wk=Math.floor(Date.now()/6048e5);
+  const base=kind==="week"?wk*7919:kind==="friend"?424242:1337;
+  const r=seeded(S.seed%997+base);
+  const cnt=kind==="friend"?14:60;
+  const out=[];
+  for(let i=0;i<cnt;i++){
+    const nm=NAMES[Math.floor(r()*NAMES.length)];
+    const tag=r()<.35?nm+" "+fa(Math.floor(r()*89)+10):nm;
+    const power=kind==="week"?1:kind==="friend"?.7:2.4;
+    // scores cluster around the player so the board always feels live
+    const anchor=Math.max(900,S.score||900);
+    const sc=Math.round(anchor*power*(.18+Math.pow(r(),1.7)*2.1)+r()*700);
+    out.push({n:tag,a:AVAT[Math.floor(r()*AVAT.length)],s:sc,bot:true});
+  }
+  const mine=kind==="week"?Math.round(S.score*.45):kind==="friend"?S.score:S.score;
+  out.push({n:S.name,a:S.avatar,s:mine,me:true});
+  out.sort((a,b)=>b.s-a.s);
+  return out;
+}
+function myRankIn(kind){const l=bots(kind);return[l.findIndex(x=>x.me)+1,l.length]}
+
+/* ================= GAME ================= */
+const G={
+  scr:"home",pz:null,placed:[],time:60,max:60,timer:null,
+  hintsUsed:0,started:0,isDaily:false,lbKind:"global",lbP:0,achP:0,
+
+  show(id){$$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));this.scr=id;
+    if(id==="home")this.drawHome();},
+
+  drawHome(){
+    $("#hLv").textContent=fa(S.level);$("#hLv2").textContent=fa(S.level);
+    $("#hSc").textContent=fa(S.score);$("#hCo").textContent=fa(S.coins);
+    const t=tier(S.score);$("#hRk").textContent=t[2];
+  },
+
+  /* ---- play ---- */
+  play(seed,daily){
+    this.isDaily=!!daily;
+    this.pz=makePuzzle(S.level,seed);
+    this.placed=[];this.hintsUsed=0;
+    this.max=this.isDaily?75:Math.max(35,66-Math.floor(S.level/3)*2);
+    this.time=this.max;this.started=Date.now();
+    this.show("game");this.render();this.tick();
+    beep(660,.1);
+  },
+  daily(){
+    const d=new Date(),key=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    if(S.lastDaily===key){toast("چالش امروز را انجام داده‌ای! فردا برگرد ☀️");return}
+    this._dkey=key;
+    const seed=+(""+d.getFullYear()+(d.getMonth()+1)+d.getDate());
+    toast("🎯 چالش روزانه — امتیاز دوبرابر");
+    this.play(seed,true);
+  },
+  quit(){clearInterval(this.timer);S.combo=0;save();this.show("home")},
+
+  tick(){
+    clearInterval(this.timer);
+    this.timer=setInterval(()=>{
+      this.time--;
+      const p=Math.max(0,this.time/this.max);
+      $("#tbar i").style.width=(p*100)+"%";
+      $("#tbar").classList.toggle("warn",p<.3);
+      $("#gTime").textContent=fa(Math.max(0,this.time));
+      if(this.time<=5&&this.time>0)beep(880,.06,"square",.04);
+      if(this.time<=0){clearInterval(this.timer);this.fail()}
+    },1000);
+  },
+
+  render(){
+    const pz=this.pz,total=pz.stream.length;
+    // pick a tile size that always fits — the game never scrolls
+    const u=Math.max(15,Math.min(36,Math.round(660/Math.max(9,total))+8));
+    document.documentElement.style.setProperty("--u",u+"px");
+    $("#gLv").textContent=this.isDaily?"🎯 چالش روزانه":"مرحله "+fa(S.level);
+    $("#gCat").textContent=pz.cat;
+    $("#gCnt").textContent="("+fa(pz.chunks.length)+" تکه)";
+    $("#gCo").textContent=fa(S.coins);$("#gSc").textContent=fa(S.score);
+    $("#gTime").textContent=fa(this.time);
+    $("#tbar i").style.width="100%";$("#tbar").classList.remove("warn");
+    $("#board").className="board";
+    $("#scrambleLine").textContent=pz.chunks.join(" ");
+    $("#scrambleLine").classList.remove("hide");
+    this.drawSlots();this.drawTray();this.pwState();
+  },
+
+  drawSlots(){
+    const el=$("#slots"),pz=this.pz;el.innerHTML="";
+    for(let i=0;i<pz.chunks.length;i++){
+      const d=document.createElement("div");d.className="slot";
+      if(this.placed[i]!=null){d.classList.add("filled","pop");
+        d.innerHTML='<div class="txt">'+pz.chunks[this.placed[i]]+'</div>';
+        d.onclick=()=>this.unplace(i);}
+      else{ // invisible copy of the chunk that belongs here => blank is exactly the right width
+        d.innerHTML='<div class="txt gh">'+pz.chunks[i]+'</div>';}
+      el.appendChild(d);
+    }
+  },
+  drawTray(){
+    const el=$("#tray"),pz=this.pz;el.innerHTML="";
+    pz.order.forEach((ci,k)=>{
+      const t=document.createElement("div");t.className="tile";
+      t.textContent=pz.chunks[ci];t.style.animationDelay=(k*.05)+"s";
+      if(this.placed.includes(ci))t.classList.add("used");
+      t.onclick=e=>this.place(ci,e);
+      el.appendChild(t);
+    });
+  },
+  place(ci,e){
+    if(this.placed.includes(ci))return;
+    const i=this.placed.length;
+    if(i>=this.pz.chunks.length)return;
+    this.placed.push(ci);
+    beep(520+i*45,.07,"triangle");buzz(9);
+    if(e){const r=e.currentTarget.getBoundingClientRect();
+      floatTxt("+",r.left+r.width/2,r.top,"#7BE3C4")}
+    this.drawSlots();this.drawTray();
+    if(this.placed.length===this.pz.chunks.length)setTimeout(()=>this.check(),240);
+  },
+  unplace(i){
+    if(this.placed[i]==null)return;
+    this.placed.splice(i,1);beep(300,.06,"triangle");
+    this.drawSlots();this.drawTray();
+  },
+  check(){
+    const pz=this.pz;
+    const got=this.placed.map(i=>pz.chunks[i]).join("");
+    if(got===pz.stream)this.win();
+    else{
+      $("#board").classList.add("wrong");beep(160,.22,"sawtooth",.07);buzz([25,50,25]);
+      setTimeout(()=>{$("#board").classList.remove("wrong");
+        this.placed=[];this.drawSlots();this.drawTray()},450);
+      S.combo=0;save();toast("درست نشد! دوباره بچین");
+    }
+  },
+
+  win(){
+    clearInterval(this.timer);
+    const pz=this.pz,secs=Math.round((Date.now()-this.started)/1000);
+    const b=$("#board");b.classList.add("win","shine");
+    $("#scrambleLine").classList.add("hide");
+    $("#slots").innerHTML='<div class="solved">'+pz.phrase+'</div>';
+    beep(660,.1);setTimeout(()=>beep(880,.12),110);setTimeout(()=>beep(1180,.2),230);
+    buzz([18,40,18]);confetti(90);
+
+    S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);
+    S.chunks+=pz.chunks.length;
+    if(this.hintsUsed===0)S.noHint++;
+    if(!S.fastest||secs<S.fastest)S.fastest=secs;
+    if(S.combo>=3)comboFx("×"+fa(S.combo)+" زنجیره!");
+
+    const base=pz.chunks.length*100;
+    const tb=Math.max(0,this.time)*8;
+    const cb=Math.round(base*Math.min(S.combo-1,9)*.12);
+    const hp=this.hintsUsed*60;
+    let tot=Math.max(50,base+tb+cb-hp);
+    if(this.isDaily)tot*=2;
+    const stars=(this.hintsUsed===0&&this.time>this.max*.5)?3:(this.hintsUsed<=1&&this.time>this.max*.25)?2:1;
+    if(stars===3)S.perfect++;
+    const coins=10+stars*5+(this.isDaily?25:0);
+
+    S.score+=tot;S.coins+=coins;
+    if(this.isDaily){S.dailyDone++;S.lastDaily=this._dkey}else S.level++;
+    save();
+    const unlocked=this.checkAch();
+    setTimeout(()=>this.winModal({pz,base,tb,cb,hp,tot,stars,coins,secs,unlocked}),820);
+  },
+
+  fail(){
+    beep(180,.4,"sawtooth",.07);buzz([40,60,40]);
+    S.combo=0;save();
+    this.modal(`
+      <h2>⏰ زمان تمام شد!</h2>
+      <div class="sub">جواب درست این بود:</div>
+      <div class="lrow tot" style="justify-content:center;font-size:17px">${this.pz.phrase}</div>
+      <div style="height:14px"></div>
+      <div class="row" style="gap:8px">
+        <button class="btn ghost grow" onclick="G.close();G.quit()">خانه</button>
+        <button class="btn gold grow" onclick="G.close();G.play()">دوباره</button>
+      </div>`);
+  },
+
+  winModal(d){
+    const rows=[["پایه ("+fa(d.pz.chunks.length)+" تکه)","+"+fa(d.base)],
+      ["پاداش زمان ("+fa(this.time)+" ثانیه)","+"+fa(d.tb)]];
+    if(d.cb)rows.push(["زنجیره ×"+fa(S.combo),"+"+fa(d.cb)]);
+    if(d.hp)rows.push(["جریمه راهنما","−"+fa(d.hp)]);
+    if(this.isDaily)rows.push(["چالش روزانه","×۲"]);
+    this.modal(`
+      <h2>${d.stars===3?"عالی بود! 🎉":"آفرین! ✨"}</h2>
+      <div class="sub">${d.pz.phrase}</div>
+      <div class="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="rows">
+        ${rows.map(r=>`<div class="lrow"><span>${r[0]}</span><b dir="ltr">${r[1]}</b></div>`).join("")}
+        <div class="lrow tot"><span>امتیاز مرحله</span><b>${fa(d.tot)}</b></div>
+        <div class="lrow"><span>💰 سکه</span><b dir="ltr">+${fa(d.coins)}</b></div>
+      </div>
+      ${d.unlocked.length?`<div class="sub">🏅 باز شد: ${d.unlocked.map(a=>a.t).join("، ")}</div>`:""}
+      <div class="row" style="gap:8px">
+        <button class="btn ghost grow" onclick="G.close();G.quit()">خانه</button>
+        <button class="btn gold grow" onclick="G.close();G.play()">مرحله بعد ▶</button>
+      </div>`);
+    $$("#modal .stars span").forEach((s,i)=>{
+      if(i<d.stars)setTimeout(()=>{s.classList.add("on");beep(700+i*220,.14)},260+i*240)});
+  },
+
+  /* ---- powerups ---- */
+  pwState(){
+    const c=S.coins;
+    $("#pwHint").classList.toggle("off",c<30);
+    $("#pwTime").classList.toggle("off",c<25);
+    $("#pwSkip").classList.toggle("off",c<60);
+    $("#gCo").textContent=fa(c);
+  },
+  spend(n){if(S.coins<n){toast("سکه کافی نداری 💰");beep(200,.15,"square");return false}
+    S.coins-=n;save();this.pwState();return true},
+  pHint(){
+    if(!this.spend(30))return;
+    const i=this.placed.length;
+    if(i>=this.pz.chunks.length)return;
+    // find which chunk truly belongs at position i
+    const pre=this.placed.map(k=>this.pz.chunks[k]).join("");
+    const rest=this.pz.stream.slice(pre.length);
+    let ci=-1;
+    for(let k=0;k<this.pz.chunks.length;k++){
+      if(this.placed.includes(k))continue;
+      if(rest.startsWith(this.pz.chunks[k])){ci=k;break}
+    }
+    if(ci<0){toast("چیدمان فعلی درست نیست، اول پاکش کن");return}
+    this.hintsUsed++;this.placed.push(ci);
+    beep(900,.12);this.drawSlots();this.drawTray();
+    if(this.placed.length===this.pz.chunks.length)setTimeout(()=>this.check(),240);
+  },
+  pTime(){if(!this.spend(25))return;this.time+=20;this.max=Math.max(this.max,this.time);
+    $("#gTime").textContent=fa(this.time);beep(1000,.14);toast("+۲۰ ثانیه ⏰")},
+  pMix(){shuffle(this.pz.order);this.drawTray();beep(420,.08,"triangle");buzz(8)},
+  pSkip(){if(!this.spend(60))return;clearInterval(this.timer);
+    toast("مرحله رد شد ⏭");S.level++;S.combo=0;save();setTimeout(()=>this.play(),400)},
+
+  /* ---- modal ---- */
+  modal(html){$("#modal").innerHTML=html;$("#mask").classList.add("on")},
+  close(){$("#mask").classList.remove("on")},
+
+  /* ---- achievements ---- */
+  checkAch(){const out=[];
+    for(const a of ACHS)if(!S.achs.includes(a.id)&&a.f(S)){S.achs.push(a.id);S.coins+=40;out.push(a)}
+    if(out.length)save();return out},
+  drawAch(){
+    const per=this.fit('#achList',62),pages=Math.ceil(ACHS.length/per);
+    this.achP=Math.min(Math.max(0,this.achP),pages-1);
+    $("#achList").innerHTML=ACHS.slice(this.achP*per,this.achP*per+per).map((a,i)=>{
+      const on=S.achs.includes(a.id);
+      return `<div class="ach ${on?"":"locked"}" style="animation-delay:${i*.04}s">
+        <div class="em">${on?a.em:"🔒"}</div>
+        <div class="t"><b>${a.t}</b><i>${a.d}</i></div>
+        <div class="chip">${on?"✅":"+۴۰ 💰"}</div></div>`}).join("");
+    $("#achPg").textContent=fa(this.achP+1)+" / "+fa(pages);
+    $("#achCnt").textContent=fa(S.achs.length)+"/"+fa(ACHS.length);
+  },
+  achPage(d){this.achP+=d;this.drawAch()},
+
+  /* ---- leaderboard ---- */
+  lbTab(k){this.lbKind=k;this.lbP=0;
+    $$("#lead .tab").forEach(t=>t.classList.toggle("on",t.dataset.lb===k));this.drawLead()},
+  drawLead(){
+    const list=bots(this.lbKind),per=this.fit('#lbList',63),pages=Math.ceil(list.length/per);
+    const meIdx=list.findIndex(x=>x.me);
+    if(this._lbInit!==this.lbKind){this.lbP=Math.floor(meIdx/per);this._lbInit=this.lbKind}
+    this.lbP=Math.min(Math.max(0,this.lbP),pages-1);
+    const M=["🥇","🥈","🥉"];
+    $("#lbList").innerHTML=list.slice(this.lbP*per,this.lbP*per+per).map((u,i)=>{
+      const r=this.lbP*per+i;
+      const t=tier(u.s);
+      return `<div class="lb ${u.me?"me":""} ${r<3?"top"+(r+1):""}" style="animation-delay:${i*.04}s">
+        <div class="rk">${r<3?M[r]:fa(r+1)}</div>
+        <div class="av">${u.a}</div>
+        <div class="nm">${u.me?"تو":u.n}<i>${t[2]} ${t[1]}</i></div>
+        <div class="sc">${fa(u.s)}</div></div>`}).join("");
+    $("#lbPg").textContent=fa(this.lbP+1)+" / "+fa(pages);
+    $("#myRank").innerHTML="رتبه تو: <b>"+fa(meIdx+1)+"</b>";
+  },
+  lbPage(d){this.lbP+=d;this.drawLead()},
+  fit(sel,rowH){const h=$(sel).clientHeight||420;return Math.max(4,Math.floor((h+7)/rowH))},
+
+  /* ---- profile ---- */
+  openProfile(){
+    const t=tier(S.score),[r,n]=myRankIn("global");
+    this.modal(`
+      <h2>${S.avatar} ${S.name}</h2>
+      <div class="sub">${t[2]} رتبه ${t[1]} · جایگاه ${fa(r)} از ${fa(n)}</div>
+      <div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
+        ${AVAT.slice(0,10).map(a=>`<div class="ico" style="font-size:20px" onclick="G.setAv('${a}')">${a}</div>`).join("")}
+      </div>
+      <div class="rows">
+        <div class="lrow"><span>مرحله</span><b>${fa(S.level)}</b></div>
+        <div class="lrow"><span>امتیاز کل</span><b>${fa(S.score)}</b></div>
+        <div class="lrow"><span>بهترین زنجیره</span><b>${fa(S.bestCombo)}</b></div>
+        <div class="lrow"><span>سه‌ستاره‌ها</span><b>${fa(S.perfect)}</b></div>
+        <div class="lrow"><span>سریع‌ترین حل</span><b>${S.fastest?fa(S.fastest)+" ثانیه":"—"}</b></div>
+        <div class="lrow"><span>دستاوردها</span><b>${fa(S.achs.length)}/${fa(ACHS.length)}</b></div>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:8px">
+        <button class="btn ghost grow" onclick="G.tog('sound')">${S.sound?"🔊 صدا روشن":"🔇 صدا خاموش"}</button>
+        <button class="btn ghost grow" onclick="G.tog('haptic')">${S.haptic?"📳 لرزش روشن":"📴 لرزش خاموش"}</button>
+      </div>
+      <div class="row" style="gap:8px">
+        <button class="btn ghost grow" onclick="G.rename()">✏️ تغییر نام</button>
+        <button class="btn grow" onclick="G.close()">بستن</button>
+      </div>`);
+  },
+  setAv(a){S.avatar=a;save();beep(700,.08);this.openProfile()},
+  tog(k){S[k]=!S[k];save();this.openProfile()},
+  rename(){const n=prompt("نام تو:",S.name);if(n&&n.trim()){S.name=n.trim().slice(0,16);save()}this.openProfile()},
+
+  back(){
+    if($("#mask").classList.contains("on")){this.close();return true}
+    if(this.scr!=="home"){if(this.scr==="game")this.quit();else this.show("home");return true}
+    return false;
+  }
+};
+window.G=G;
+window.androidBack=()=>G.back();
+
+/* boot */
+G.drawHome();
+/* پیش‌نمایش و PWA مستقیماً با صفحه مرحله باز می‌شوند؛ خانه با دکمه × در دسترس است. */
+G.play();
+$("#mask").addEventListener("click",e=>{if(e.target.id==="mask")G.close()});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
