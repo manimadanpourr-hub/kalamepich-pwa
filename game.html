@@ -153,7 +153,7 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   color:#fff;font-size:clamp(24px,5vw,56px);font-weight:900;line-height:1.65;word-spacing:.28em;
   text-shadow:0 3px 10px rgba(0,20,60,.34);transition:.25s}
 .scrambleLine.hide{display:none}
-.slots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;width:100%}
+.slots{display:none}
 .slot{min-width:calc(var(--u)*1.4);height:calc(var(--u)*1.55);border-radius:10px;
   border:2px dashed rgba(255,255,255,.34);background:rgba(255,255,255,.08);
   display:grid;place-items:center;padding:0 7px;transition:.18s}
@@ -181,6 +181,15 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   transition:transform .1s,opacity .2s;animation:pop .3s backwards}
 .tile:active{transform:translateY(4px);box-shadow:0 0 0 #93B2D4,0 3px 8px rgba(1,6,18,.4)}
 .tile.used{opacity:0;pointer-events:none;transform:scale(.5)}
+.answerWrap{width:min(100%,720px);display:flex;gap:9px;align-items:stretch;direction:rtl}
+.answerInput{flex:1;min-width:0;height:58px;border:2px solid rgba(255,255,255,.28);border-radius:16px;
+  background:rgba(255,255,255,.1);color:#fff;padding:0 16px;text-align:center;direction:rtl;
+  font:900 clamp(20px,4.5vw,32px) Vazir, sans-serif;outline:none;box-shadow:inset 0 2px 10px rgba(0,0,0,.18)}
+.answerInput:focus{border-color:#68e4c6;background:rgba(255,255,255,.16);box-shadow:0 0 0 3px rgba(49,208,160,.15)}
+.answerInput::placeholder{color:rgba(255,255,255,.58);font-size:clamp(14px,3.2vw,20px)}
+.checkBtn{flex:0 0 auto;border:0;border-radius:16px;padding:0 15px;background:linear-gradient(180deg,#ffd66a,#f4a929);
+  color:#173a66;font:900 15px Vazir, sans-serif;box-shadow:0 4px 0 #b77b20;cursor:pointer}
+.checkBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b77b20}
 
 .powers{display:flex;gap:9px;justify-content:center;flex:0 0 auto}
 .pw{flex:1;max-width:112px;background:var(--card);border:1px solid var(--line);
@@ -325,7 +334,7 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   <div class="stage">
     <div class="hintline">موضوع: <b id="gCat">—</b> <span id="gCnt"></span></div>
     <div class="frame"><div class="board" id="board"><div class="scrambleLine" id="scrambleLine"></div><div class="slots" id="slots"></div></div></div>
-    <div class="tray" id="tray"></div>
+    <div class="tray"><div class="answerWrap"><input id="answerInput" class="answerInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخ را با فاصله مرتب کن"><button class="checkBtn" onclick="G.checkInput()">بررسی</button></div></div>
   </div>
 
   <div class="powers">
@@ -573,9 +582,13 @@ const G={
     $("#gTime").textContent=fa(this.time);
     $("#tbar i").style.width="100%";$("#tbar").classList.remove("warn");
     $("#board").className="board";
-    $("#scrambleLine").textContent=pz.chunks.join(" ");
+    // The puzzle is intentionally shown as one continuous text stream.
+    // The player fixes the word boundaries with the mobile keyboard.
+    $("#scrambleLine").textContent=pz.order.map(i=>pz.chunks[i]).join("");
     $("#scrambleLine").classList.remove("hide");
-    this.drawSlots();this.drawTray();this.pwState();
+    $("#answerInput").value="";
+    $("#answerInput").focus({preventScroll:true});
+    this.drawSlots();this.pwState();
   },
 
   drawSlots(){
@@ -590,16 +603,7 @@ const G={
       el.appendChild(d);
     }
   },
-  drawTray(){
-    const el=$("#tray"),pz=this.pz;el.innerHTML="";
-    pz.order.forEach((ci,k)=>{
-      const t=document.createElement("div");t.className="tile";
-      t.textContent=pz.chunks[ci];t.style.animationDelay=(k*.05)+"s";
-      if(this.placed.includes(ci))t.classList.add("used");
-      t.onclick=e=>this.place(ci,e);
-      el.appendChild(t);
-    });
-  },
+  drawTray(){},
   place(ci,e){
     if(this.placed.includes(ci))return;
     const i=this.placed.length;
@@ -618,14 +622,19 @@ const G={
   },
   check(){
     const pz=this.pz;
-    const got=this.placed.map(i=>pz.chunks[i]).join("");
-    if(got===pz.stream)this.win();
+    const got=$("#answerInput").value.replace(/[\u200c\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
+    if(got===pz.phrase)this.win();
     else{
       $("#board").classList.add("wrong");beep(160,.22,"sawtooth",.07);buzz([25,50,25]);
       setTimeout(()=>{$("#board").classList.remove("wrong");
-        this.placed=[];this.drawSlots();this.drawTray()},450);
-      S.combo=0;save();toast("درست نشد! دوباره بچین");
+        $("#answerInput").focus({preventScroll:true})},450);
+      S.combo=0;save();toast("هنوز درست نیست؛ فاصله‌ها را اصلاح کن");
     }
+  },
+  checkInput(){
+    const value=$("#answerInput").value.trim();
+    if(!value){toast("اول پاسخ را وارد کن");return}
+    this.check();
   },
 
   win(){
@@ -634,6 +643,7 @@ const G={
     const b=$("#board");b.classList.add("win","shine");
     $("#scrambleLine").classList.add("hide");
     $("#slots").innerHTML='<div class="solved">'+pz.phrase+'</div>';
+    $("#answerInput").value=pz.phrase;
     beep(660,.1);setTimeout(()=>beep(880,.12),110);setTimeout(()=>beep(1180,.2),230);
     buzz([18,40,18]);confetti(90);
 
@@ -710,24 +720,12 @@ const G={
     S.coins-=n;save();this.pwState();return true},
   pHint(){
     if(!this.spend(30))return;
-    const i=this.placed.length;
-    if(i>=this.pz.chunks.length)return;
-    // find which chunk truly belongs at position i
-    const pre=this.placed.map(k=>this.pz.chunks[k]).join("");
-    const rest=this.pz.stream.slice(pre.length);
-    let ci=-1;
-    for(let k=0;k<this.pz.chunks.length;k++){
-      if(this.placed.includes(k))continue;
-      if(rest.startsWith(this.pz.chunks[k])){ci=k;break}
-    }
-    if(ci<0){toast("چیدمان فعلی درست نیست، اول پاکش کن");return}
-    this.hintsUsed++;this.placed.push(ci);
-    beep(900,.12);this.drawSlots();this.drawTray();
-    if(this.placed.length===this.pz.chunks.length)setTimeout(()=>this.check(),240);
+    this.hintsUsed++;$("#answerInput").value=this.pz.phrase;
+    beep(900,.12);setTimeout(()=>this.check(),240);
   },
   pTime(){if(!this.spend(25))return;this.time+=20;this.max=Math.max(this.max,this.time);
     $("#gTime").textContent=fa(this.time);beep(1000,.14);toast("+۲۰ ثانیه ⏰")},
-  pMix(){shuffle(this.pz.order);this.drawTray();beep(420,.08,"triangle");buzz(8)},
+  pMix(){shuffle(this.pz.order);$("#scrambleLine").textContent=this.pz.order.map(i=>this.pz.chunks[i]).join("");$("#answerInput").value="";beep(420,.08,"triangle");buzz(8)},
   pSkip(){if(!this.spend(60))return;clearInterval(this.timer);
     toast("مرحله رد شد ⏭");S.level++;S.combo=0;save();setTimeout(()=>this.play(),400)},
 
@@ -822,6 +820,7 @@ G.play();
 $("#mask").addEventListener("click",e=>{if(e.target.id==="mask")G.close()});
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+$("#answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();G.checkInput()}});
 </script>
 </body>
 </html>
