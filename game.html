@@ -610,7 +610,8 @@ const G={
     $("#board").className="board";
     // The puzzle is intentionally shown as one continuous text stream.
     // The player fixes the word boundaries with the mobile keyboard.
-    $("#scrambleLine").textContent=pz.order.map(i=>pz.chunks[i]).join("");
+    // Words stay in their natural order; only the spaces are removed.
+    $("#scrambleLine").textContent=pz.stream;
     $("#scrambleLine").classList.remove("hide");
     $("#answerInput").value="";
     $("#answerInput").focus({preventScroll:true});
@@ -751,7 +752,7 @@ const G={
   },
   pTime(){if(!this.spend(25))return;this.time=Math.min(35,this.time+20);this.max=Math.max(this.max,this.time);
     $("#gTime").textContent=fa(this.time);beep(1000,.14);toast("+۲۰ ثانیه ⏰")},
-  pMix(){shuffle(this.pz.order);$("#scrambleLine").textContent=this.pz.order.map(i=>this.pz.chunks[i]).join("");$("#answerInput").value="";beep(420,.08,"triangle");buzz(8)},
+  pMix(){$("#scrambleLine").textContent=this.pz.stream;$("#answerInput").value="";beep(420,.08,"triangle");buzz(8)},
   pSkip(){if(!this.spend(60))return;clearInterval(this.timer);
     toast("مرحله رد شد ⏭");S.level++;S.combo=0;save();setTimeout(()=>this.play(),400)},
 
