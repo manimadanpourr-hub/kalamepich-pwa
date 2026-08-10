@@ -132,10 +132,20 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   background:linear-gradient(90deg,var(--ok),#9BF0D4);
   box-shadow:0 0 12px rgba(59,224,168,.55);transition:width .35s linear,background .3s}
 .tbar.warn i{background:linear-gradient(90deg,var(--bad),#FFA3B0);box-shadow:0 0 12px rgba(255,97,120,.6)}
+.timerBadge{display:flex;align-items:center;gap:4px;min-width:76px;justify-content:center;
+  padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:13px;
+  background:rgba(5,18,42,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.timerBadge span{font-size:14px}.timerBadge b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.timerBadge small{font-size:9px;color:var(--dim2);font-weight:800}
+.timerBadge.hot{border-color:rgba(255,105,125,.7);animation:pulseTimer .9s ease-in-out infinite}
+@keyframes pulseTimer{50%{transform:scale(1.04);box-shadow:0 0 18px rgba(255,89,116,.28)}}
 
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,3.2vh,26px)}
 .hintline{text-align:center;color:var(--dim2);font-size:12.5px;font-weight:700}
 .hintline b{color:var(--gold)}
+.difficultyPill{display:inline-flex;margin-right:7px;padding:3px 9px;border-radius:99px;font-size:10px;
+  color:#a8f5dc;background:rgba(49,208,160,.14);border:1px solid rgba(49,208,160,.3)}
+.difficultyPill.mid{color:#ffe28b;background:rgba(255,194,75,.14);border-color:rgba(255,194,75,.3)}
+.difficultyPill.hard{color:#ffb0bb;background:rgba(255,92,114,.14);border-color:rgba(255,92,114,.3)}
 
 .frame{background:#fff;border-radius:9px;padding:7px;flex:0 0 auto;
   box-shadow:0 20px 46px rgba(1,6,18,.62)}
@@ -328,11 +338,11 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   </div>
   <div class="row">
     <div class="tbar" id="tbar"><i style="width:100%"></i></div>
-    <span class="chip">⏱<b id="gTime">۶۰</b></span>
+    <span class="timerBadge" id="timerBadge"><span>⏱</span><b id="gTime">۳۰</b><small>ثانیه</small></span>
   </div>
 
   <div class="stage">
-    <div class="hintline">موضوع: <b id="gCat">—</b> <span id="gCnt"></span></div>
+    <div class="hintline">موضوع: <b id="gCat">—</b> <span id="gCnt"></span><span class="difficultyPill" id="gDifficulty">آسان</span></div>
     <div class="frame"><div class="board" id="board"><div class="scrambleLine" id="scrambleLine"></div><div class="slots" id="slots"></div></div></div>
     <div class="tray"><div class="answerWrap"><input id="answerInput" class="answerInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخ را با فاصله مرتب کن"><button class="checkBtn" onclick="G.checkInput()">بررسی</button></div></div>
   </div>
@@ -472,7 +482,8 @@ function makePuzzle(level,seed){
   const {c,p}=PHRASES[idx];
   const L=letters(p), n=L.length;
   const words=p.split(/\s+/);
-  const extra=level<13?0:level<25?1:2;
+  // More cuts are introduced gradually so early rounds stay readable.
+  const extra=Math.min(3,Math.floor((level-1)/4));
   let want=Math.min(Math.max(words.length+extra,2),Math.floor(n/2));
   const orig=[];{let a=0;for(const w of words){a+=[...w].length;orig.push(a)}orig.pop()}
   let cuts=null;
@@ -528,6 +539,18 @@ const G={
   scr:"home",pz:null,placed:[],time:60,max:60,timer:null,
   hintsUsed:0,started:0,isDaily:false,lbKind:"global",lbP:0,achP:0,
 
+  difficulty(level=this.pz?.level||S.level){
+    if(level<5)return ["آسان","easy"];
+    if(level<11)return ["متوسط","mid"];
+    if(level<20)return ["سخت","hard"];
+    return ["حرفه‌ای","hard"];
+  },
+  smartTime(pz){
+    // Text length and level both matter, but the game always stays in 20–35s.
+    const raw=20+Math.ceil(pz.stream.length/8)+Math.floor((S.level-1)/6);
+    return Math.max(20,Math.min(35,raw));
+  },
+
   show(id){$$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));this.scr=id;
     if(id==="home")this.drawHome();},
 
@@ -542,7 +565,7 @@ const G={
     this.isDaily=!!daily;
     this.pz=makePuzzle(S.level,seed);
     this.placed=[];this.hintsUsed=0;
-    this.max=this.isDaily?75:Math.max(35,66-Math.floor(S.level/3)*2);
+    this.max=this.isDaily?this.smartTime(this.pz):this.smartTime(this.pz);
     this.time=this.max;this.started=Date.now();
     this.show("game");this.render();this.tick();
     beep(660,.1);
@@ -565,6 +588,7 @@ const G={
       $("#tbar i").style.width=(p*100)+"%";
       $("#tbar").classList.toggle("warn",p<.3);
       $("#gTime").textContent=fa(Math.max(0,this.time));
+      $("#timerBadge").classList.toggle("hot",this.time<=5);
       if(this.time<=5&&this.time>0)beep(880,.06,"square",.04);
       if(this.time<=0){clearInterval(this.timer);this.fail()}
     },1000);
@@ -578,8 +602,10 @@ const G={
     $("#gLv").textContent=this.isDaily?"🎯 چالش روزانه":"مرحله "+fa(S.level);
     $("#gCat").textContent=pz.cat;
     $("#gCnt").textContent="("+fa(pz.chunks.length)+" تکه)";
+    const [dName,dClass]=this.difficulty();const diff=$("#gDifficulty");
+    diff.textContent=dName;diff.className="difficultyPill "+dClass;
     $("#gCo").textContent=fa(S.coins);$("#gSc").textContent=fa(S.score);
-    $("#gTime").textContent=fa(this.time);
+    $("#gTime").textContent=fa(this.time);$("#timerBadge").classList.remove("hot");
     $("#tbar i").style.width="100%";$("#tbar").classList.remove("warn");
     $("#board").className="board";
     // The puzzle is intentionally shown as one continuous text stream.
@@ -723,7 +749,7 @@ const G={
     this.hintsUsed++;$("#answerInput").value=this.pz.phrase;
     beep(900,.12);setTimeout(()=>this.check(),240);
   },
-  pTime(){if(!this.spend(25))return;this.time+=20;this.max=Math.max(this.max,this.time);
+  pTime(){if(!this.spend(25))return;this.time=Math.min(35,this.time+20);this.max=Math.max(this.max,this.time);
     $("#gTime").textContent=fa(this.time);beep(1000,.14);toast("+۲۰ ثانیه ⏰")},
   pMix(){shuffle(this.pz.order);$("#scrambleLine").textContent=this.pz.order.map(i=>this.pz.chunks[i]).join("");$("#answerInput").value="";beep(420,.08,"triangle");buzz(8)},
   pSkip(){if(!this.spend(60))return;clearInterval(this.timer);
