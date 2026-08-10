@@ -163,6 +163,9 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   color:#fff;font-size:clamp(24px,5vw,56px);font-weight:900;line-height:1.65;word-spacing:.28em;
   text-shadow:0 3px 10px rgba(0,20,60,.34);transition:.25s}
 .scrambleLine.hide{display:none}
+.boardPrompt{font-size:12px;letter-spacing:0;word-spacing:0;color:#b7d9f8;text-shadow:none;line-height:1.2}
+.billboardEditor{position:relative;z-index:2;width:min(94%,760px);background:rgba(4,47,101,.28);
+  border-color:rgba(255,255,255,.32);box-shadow:inset 0 2px 12px rgba(0,20,65,.28)}
 .slots{display:none}
 .slot{min-width:calc(var(--u)*1.4);height:calc(var(--u)*1.55);border-radius:10px;
   border:2px dashed rgba(255,255,255,.34);background:rgba(255,255,255,.08);
@@ -191,15 +194,23 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   transition:transform .1s,opacity .2s;animation:pop .3s backwards}
 .tile:active{transform:translateY(4px);box-shadow:0 0 0 #93B2D4,0 3px 8px rgba(1,6,18,.4)}
 .tile.used{opacity:0;pointer-events:none;transform:scale(.5)}
-.answerWrap{width:min(100%,720px);display:flex;gap:9px;align-items:stretch;direction:rtl}
-.answerInput{flex:1;min-width:0;height:58px;border:2px solid rgba(255,255,255,.28);border-radius:16px;
-  background:rgba(255,255,255,.1);color:#fff;padding:0 16px;text-align:center;direction:rtl;
-  font:900 clamp(20px,4.5vw,32px) Vazir, sans-serif;outline:none;box-shadow:inset 0 2px 10px rgba(0,0,0,.18)}
-.answerInput:focus{border-color:#68e4c6;background:rgba(255,255,255,.16);box-shadow:0 0 0 3px rgba(49,208,160,.15)}
-.answerInput::placeholder{color:rgba(255,255,255,.58);font-size:clamp(14px,3.2vw,20px)}
-.checkBtn{flex:0 0 auto;border:0;border-radius:16px;padding:0 15px;background:linear-gradient(180deg,#ffd66a,#f4a929);
-  color:#173a66;font:900 15px Vazir, sans-serif;box-shadow:0 4px 0 #b77b20;cursor:pointer}
-.checkBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b77b20}
+.editorDeck{width:min(100%,760px);padding:10px;border:1px solid rgba(114,190,255,.25);border-radius:22px;
+  background:linear-gradient(180deg,rgba(13,42,80,.94),rgba(5,19,41,.98));
+  box-shadow:0 16px 34px rgba(0,5,18,.45),inset 0 1px 0 rgba(255,255,255,.09)}
+.textEditor{height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 12px;
+  border-radius:15px;border:1px solid rgba(101,191,255,.35);background:linear-gradient(180deg,#1676cf,#0a55a5);
+  color:#fff;font:900 clamp(20px,4.6vw,34px) Vazir,sans-serif;direction:rtl;white-space:pre;
+  text-shadow:0 2px 8px rgba(0,15,50,.35);box-shadow:inset 0 2px 10px rgba(0,25,75,.28)}
+.editorCursor{display:inline-block;width:3px;height:1.25em;margin:0 1px;border-radius:3px;background:#ffe070;
+  box-shadow:0 0 9px rgba(255,221,90,.85);vertical-align:middle;animation:cursorBlink .82s steps(1) infinite}
+@keyframes cursorBlink{50%{opacity:.15}}
+.editorControls{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr 1.25fr;gap:7px;margin-top:9px;direction:ltr}
+.editKey{height:46px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:linear-gradient(180deg,#183e70,#102d54);
+  color:#eaf6ff;font:900 13px Vazir,sans-serif;box-shadow:0 3px 0 #07172d;cursor:pointer;touch-action:manipulation}
+.editKey strong{font-size:22px;line-height:1}.editKey.space{color:#89f0d2}.editKey.delete{color:#ffb4bf}
+.editKey.check{background:linear-gradient(180deg,#ffd66a,#f0aa2d);color:#173a66;box-shadow:0 3px 0 #9c6617}
+.editKey:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:430px){.editorControls{grid-template-columns:.8fr 1fr 1fr .8fr 1.05fr;gap:5px}.editKey{font-size:11px;padding:0 4px}}
 
 .powers{display:flex;gap:9px;justify-content:center;flex:0 0 auto}
 .pw{flex:1;max-width:112px;background:var(--card);border:1px solid var(--line);
@@ -343,8 +354,16 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 
   <div class="stage">
     <div class="hintline">موضوع: <b id="gCat">—</b> <span id="gCnt"></span><span class="difficultyPill" id="gDifficulty">آسان</span></div>
-    <div class="frame"><div class="board" id="board"><div class="scrambleLine" id="scrambleLine"></div><div class="slots" id="slots"></div></div></div>
-    <div class="tray"><div class="answerWrap"><input id="answerInput" class="answerInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخ را با فاصله مرتب کن"><button class="checkBtn" onclick="G.checkInput()">بررسی</button></div></div>
+    <div class="frame"><div class="board" id="board"><div class="scrambleLine boardPrompt" id="scrambleLine"></div><div class="textEditor billboardEditor" id="textEditor" role="textbox" aria-label="ویرایش فاصله‌های عبارت"></div><div class="slots" id="slots"></div></div></div>
+    <div class="tray"><div class="editorDeck">
+      <div class="editorControls">
+        <button class="editKey" onclick="G.moveCursor(1)" aria-label="حرکت به چپ"><strong>←</strong></button>
+        <button class="editKey delete" onclick="G.deleteSpace()">⌫ حذف فاصله</button>
+        <button class="editKey space" onclick="G.addSpace()">＋ فاصله</button>
+        <button class="editKey" onclick="G.moveCursor(-1)" aria-label="حرکت به راست"><strong>→</strong></button>
+        <button class="editKey check" onclick="G.checkInput()">بررسی ✓</button>
+      </div>
+    </div></div>
   </div>
 
   <div class="powers">
@@ -536,7 +555,7 @@ function myRankIn(kind){const l=bots(kind);return[l.findIndex(x=>x.me)+1,l.lengt
 
 /* ================= GAME ================= */
 const G={
-  scr:"home",pz:null,placed:[],time:60,max:60,timer:null,
+  scr:"home",pz:null,placed:[],editorText:"",cursor:0,time:60,max:60,timer:null,
   hintsUsed:0,started:0,isDaily:false,lbKind:"global",lbP:0,achP:0,
 
   difficulty(level=this.pz?.level||S.level){
@@ -611,11 +630,41 @@ const G={
     // The puzzle is intentionally shown as one continuous text stream.
     // The player fixes the word boundaries with the mobile keyboard.
     // Words stay in their natural order; only the spaces are removed.
-    $("#scrambleLine").textContent=pz.stream;
+    $("#scrambleLine").textContent=S.level<8?"فاصله‌های اشتباه را اصلاح کن":S.level<18?"فاصله‌های درست را پیدا کن":"فاصله‌های عبارت را بساز";
     $("#scrambleLine").classList.remove("hide");
-    $("#answerInput").value="";
-    $("#answerInput").focus({preventScroll:true});
+    this.editorText=this.startEditorText();this.cursor=this.editorText.length;this.renderEditor();
     this.drawSlots();this.pwState();
+  },
+
+  startEditorText(){
+    const spaced=this.pz.chunks.join(" ");
+    if(S.level<8)return spaced;
+    if(S.level<18){let n=0;return spaced.replace(/ /g,()=>++n%2?" ":"")}
+    return this.pz.stream;
+  },
+  renderEditor(){
+    const el=$("#textEditor");el.innerHTML="";
+    const before=document.createTextNode(this.editorText.slice(0,this.cursor));
+    const cur=document.createElement("span");cur.className="editorCursor";cur.setAttribute("aria-hidden","true");
+    const after=document.createTextNode(this.editorText.slice(this.cursor));
+    el.append(before,cur,after);
+  },
+  moveCursor(dir){
+    this.cursor=Math.max(0,Math.min(this.editorText.length,this.cursor+dir));
+    this.renderEditor();beep(360,.035,"triangle",.025);buzz(5);
+  },
+  addSpace(){
+    if(this.editorText[this.cursor-1]===" "||this.editorText[this.cursor]===" "){beep(190,.06,"square");return}
+    this.editorText=this.editorText.slice(0,this.cursor)+" "+this.editorText.slice(this.cursor);
+    this.cursor++;this.renderEditor();beep(610,.055,"triangle");buzz(7);
+  },
+  deleteSpace(){
+    let i=-1;
+    if(this.cursor>0&&this.editorText[this.cursor-1]===" ")i=this.cursor-1;
+    else if(this.editorText[this.cursor]===" ")i=this.cursor;
+    if(i<0){toast("کرسر را کنار یک فاصله ببر");beep(180,.07,"square");return}
+    this.editorText=this.editorText.slice(0,i)+this.editorText.slice(i+1);
+    if(i<this.cursor)this.cursor--;this.renderEditor();beep(280,.055,"triangle");buzz(7);
   },
 
   drawSlots(){
@@ -649,17 +698,17 @@ const G={
   },
   check(){
     const pz=this.pz;
-    const got=$("#answerInput").value.replace(/[\u200c\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
+    const got=this.editorText.replace(/[\u200c\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
     if(got===pz.phrase)this.win();
     else{
       $("#board").classList.add("wrong");beep(160,.22,"sawtooth",.07);buzz([25,50,25]);
       setTimeout(()=>{$("#board").classList.remove("wrong");
-        $("#answerInput").focus({preventScroll:true})},450);
+        this.renderEditor()},450);
       S.combo=0;save();toast("هنوز درست نیست؛ فاصله‌ها را اصلاح کن");
     }
   },
   checkInput(){
-    const value=$("#answerInput").value.trim();
+    const value=this.editorText.trim();
     if(!value){toast("اول پاسخ را وارد کن");return}
     this.check();
   },
@@ -670,7 +719,7 @@ const G={
     const b=$("#board");b.classList.add("win","shine");
     $("#scrambleLine").classList.add("hide");
     $("#slots").innerHTML='<div class="solved">'+pz.phrase+'</div>';
-    $("#answerInput").value=pz.phrase;
+    this.editorText=pz.phrase;this.cursor=this.editorText.length;this.renderEditor();
     beep(660,.1);setTimeout(()=>beep(880,.12),110);setTimeout(()=>beep(1180,.2),230);
     buzz([18,40,18]);confetti(90);
 
@@ -747,12 +796,12 @@ const G={
     S.coins-=n;save();this.pwState();return true},
   pHint(){
     if(!this.spend(30))return;
-    this.hintsUsed++;$("#answerInput").value=this.pz.phrase;
+    this.hintsUsed++;this.editorText=this.pz.phrase;this.cursor=this.editorText.length;this.renderEditor();
     beep(900,.12);setTimeout(()=>this.check(),240);
   },
   pTime(){if(!this.spend(25))return;this.time=Math.min(35,this.time+20);this.max=Math.max(this.max,this.time);
     $("#gTime").textContent=fa(this.time);beep(1000,.14);toast("+۲۰ ثانیه ⏰")},
-  pMix(){$("#scrambleLine").textContent=this.pz.stream;$("#answerInput").value="";beep(420,.08,"triangle");buzz(8)},
+  pMix(){this.editorText=this.startEditorText();this.cursor=this.editorText.length;this.renderEditor();beep(420,.08,"triangle");buzz(8)},
   pSkip(){if(!this.spend(60))return;clearInterval(this.timer);
     toast("مرحله رد شد ⏭");S.level++;S.combo=0;save();setTimeout(()=>this.play(),400)},
 
@@ -847,7 +896,6 @@ G.play();
 $("#mask").addEventListener("click",e=>{if(e.target.id==="mask")G.close()});
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
-$("#answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();G.checkInput()}});
 </script>
 </body>
 </html>
