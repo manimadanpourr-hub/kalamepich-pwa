@@ -310,6 +310,48 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .homeCard{margin-top:14px}.homeBtns{margin-top:12px}
   .homeBtns .btn:first-child{font-size:17px;padding:14px}
 }
+/* ===== Minimal blue control-room redesign ===== */
+:root{--sky:#1689e8;--blue:#0871c9;--sign:#0867ba;--deep:#064c91;--bg0:#03101f;--bg1:#071c33;
+  --gold:#f5ca63;--gold2:#e8ad34;--goldD:#9b6b16;--ok:#5ee2b8;--bad:#ff7287;
+  --ink:#f5f9fd;--dim:#9eb7d0;--dim2:#7894af;--card:rgba(10,32,57,.72);--line:rgba(151,195,231,.16)}
+body{font-weight:500;background:var(--bg0)}
+#bg{background:radial-gradient(100% 58% at 50% -4%,#123f70 0%,#081f39 48%,#03101f 100%)}
+#bg::before{opacity:.16;background-size:32px 32px}#bg::after{background:linear-gradient(180deg,transparent 30%,rgba(1,7,15,.38))}
+#glow{display:none}.screen{padding:calc(var(--st) + 10px) 12px calc(var(--sb) + 10px);gap:9px}.screen.on{animation:sIn .22s ease-out}
+.chip{background:#0b2746;border-color:rgba(159,203,238,.14);border-radius:12px;padding:7px 10px;font-size:12px;backdrop-filter:none}.chip b{color:#f6cf72}
+.ico{width:40px;height:40px;border-radius:12px;background:#0b2746;border-color:rgba(159,203,238,.14);backdrop-filter:none}
+.card{background:#09213c;border-color:rgba(159,203,238,.14);border-radius:20px;backdrop-filter:none;box-shadow:0 14px 30px rgba(0,5,12,.24)}
+.btn{border-radius:14px;padding:13px 16px;background:#0877d1;box-shadow:none;border:1px solid rgba(255,255,255,.12);font-size:15px}
+.btn:active{transform:scale(.98);box-shadow:none}.btn.gold{background:#f2c45b;color:#142f4e;box-shadow:none;border-color:#ffdc86}
+.btn.ghost{background:#0b2746;backdrop-filter:none;box-shadow:none}
+#home{justify-content:center;max-width:560px;margin:auto;width:100%}.sign{filter:none}.sign::before,.sign::after{display:none}
+.signFace{padding:0;border-radius:24px;background:transparent;transform:none}.signInner{border-radius:24px;padding:22px 34px;
+  background:linear-gradient(160deg,#0d75c9,#0758a2);box-shadow:0 20px 45px rgba(0,8,20,.28);border:1px solid rgba(255,255,255,.15)}
+.signInner::after{display:none}.signInner h1{letter-spacing:-1.5px;text-shadow:none}.posts{display:none}.tagline{margin-top:14px;font-size:13px;font-weight:500}
+.homeCard{margin-top:18px;padding:12px 6px}.stat{border-radius:14px}.stat b{font-size:19px}.stat i{color:#8da7bf}
+.homeBtns{gap:8px;margin-top:14px}.homeBtns .btn:first-child{font-size:17px;padding:15px}
+#game{max-width:900px;margin:auto;width:100%;gap:8px}.topbar{gap:6px}
+.timerBadge{min-width:72px;border-radius:12px;background:#0b2746;border-color:rgba(159,203,238,.16);box-shadow:none}
+.tbar{height:6px;background:#0a2848;box-shadow:none}.tbar i{box-shadow:none}.stage{gap:10px;justify-content:center}.hintline{font-size:11px;color:#89a5bf}
+.difficultyPill{margin-right:6px;border:0;background:#0d3555;color:#76dfbd}.difficultyPill.mid{border:0;background:#3d351e;color:#f7d478}
+.difficultyPill.hard{border:0;background:#462535;color:#ff9fb0}.frame{padding:0;border-radius:22px;background:transparent;box-shadow:none}
+.board{min-height:27vh;border-radius:22px;padding:18px 12px;gap:12px;background:linear-gradient(160deg,#0d78cf 0%,#075dad 58%,#064d91 100%);
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 35px rgba(0,7,20,.3),inset 0 1px rgba(255,255,255,.13)}
+.board::before{display:none}.boardPrompt{font-size:11px;color:#c5e4ff}.textEditor{height:68px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(2,34,72,.25);font-size:clamp(20px,4.6vw,33px);box-shadow:none;padding:0 14px}
+.editorCursor{background:#ffe07a;box-shadow:0 0 8px rgba(255,224,122,.65)}.tray{min-height:0;padding:0}
+.editorDeck{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.editorControls{grid-template-columns:48px 1.2fr 1.2fr 48px 1.15fr;gap:7px;margin-top:0}
+.editKey{height:48px;border-radius:13px;border:1px solid rgba(146,193,231,.14);background:#0b294a;color:#e9f5ff;box-shadow:none;font-size:12px}
+.editKey:active{transform:scale(.96);background:#10375f}.editKey.space{color:#79e5c2}.editKey.delete{color:#ff9faf}
+.editKey.check{background:#f2c45b;color:#15324f;border-color:#ffdc86;box-shadow:none}.powers{gap:6px}
+.pw{max-width:none;border-radius:13px;padding:7px 3px;background:#09223d;border-color:rgba(151,195,231,.13);box-shadow:none;backdrop-filter:none}
+.pw span{font-size:17px}.pw i{font-size:9px;color:#91aac1}.pw b{font-size:9px;color:#efc96e}
+.modal{border-radius:22px;background:#09213c;border:1px solid rgba(159,203,238,.15);box-shadow:0 24px 60px rgba(0,5,15,.55)}
+.lrow,.lb,.ach{border-radius:13px;background:#0b2949;border-color:rgba(159,203,238,.12)}
+@media(max-width:430px){.screen{padding-inline:9px}.board{min-height:25vh}.textEditor{height:62px;padding-inline:8px}
+  .editorControls{grid-template-columns:44px 1.25fr 1.25fr 44px 1.15fr;gap:5px}.editKey{height:46px;font-size:10px}
+  .powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -319,10 +361,10 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 <div class="screen on" id="home">
   <div class="grow"></div>
   <div class="sign">
-    <div class="signFace"><div class="signInner"><h1>کلم هپیچ</h1></div></div>
+    <div class="signFace"><div class="signInner"><h1>کلمه‌پیچ</h1></div></div>
     <div class="posts"><i></i><i></i><u></u></div>
   </div>
-  <div class="tagline">تابلو را درست بخوان: <b>کلمه‌پیچ</b><br>تکه‌ها را بچین تا جمله معنا بگیرد</div>
+  <div class="tagline">فاصله‌ها را پیدا کن، عبارت را بساز</div>
   <div class="card homeCard">
     <div class="stat"><b id="hLv">۱</b><i>مرحله</i></div>
     <div class="stat g"><b id="hSc">۰</b><i>امتیاز</i></div>
@@ -369,7 +411,7 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   <div class="powers">
     <div class="pw" id="pwHint" onclick="G.pHint()"><span>💡</span><i>راهنما</i><b>۳۰</b></div>
     <div class="pw" id="pwTime" onclick="G.pTime()"><span>⏰</span><i>+۲۰ ثانیه</i><b>۲۵</b></div>
-    <div class="pw" id="pwMix" onclick="G.pMix()"><span>🔀</span><i>بُر زدن</i><b>رایگان</b></div>
+    <div class="pw" id="pwMix" onclick="G.pMix()"><span>↺</span><i>شروع دوباره</i><b>رایگان</b></div>
     <div class="pw" id="pwSkip" onclick="G.pSkip()"><span>⏭</span><i>رد کردن</i><b>۶۰</b></div>
   </div>
 </div>
