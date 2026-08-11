@@ -415,6 +415,24 @@ body{color:var(--ink);background:var(--bg0);font-weight:600}
 .toast{background:#273451;color:#fff;border-color:rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(33,43,76,.28)}
 @media(max-width:430px){.screen{padding-inline:10px}.sign{width:min(94%,350px)}.payBrand{margin-bottom:19px}.signInner{padding:23px 28px}.board{min-height:25vh}.textEditor{height:64px;padding-inline:9px}.editorDeck{padding:8px}.editorControls{grid-template-columns:44px 1fr 1fr 44px;gap:6px}.editKey{height:46px;font-size:10px}.powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
 @media(max-height:700px){.payBrand{margin-bottom:15px}.signInner{padding-block:19px}.tagline{margin-top:18px}.homeCard{margin-top:9px}.homeBtns{margin-top:10px;gap:8px}.board{min-height:25vh;padding-block:14px}.textEditor{height:60px}.pw{min-height:48px}}
+
+/* ===== Real online hub + stage map ===== */
+.onlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#a9b1c2;margin-left:6px;box-shadow:0 0 0 4px rgba(169,177,194,.14)}
+.onlineDot.live{background:#14c98b;box-shadow:0 0 0 4px rgba(20,201,139,.14)}
+.stageSummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 auto}
+.stageSummary .mini{padding:11px 8px;text-align:center;border-radius:16px;background:#fff;border:1px solid #e5e8f2;box-shadow:0 8px 20px rgba(47,59,97,.07)}
+.stageSummary b{display:block;color:#4d38bd;font-size:18px}.stageSummary span{color:#7c879b;font-size:9px}
+.stageGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:9px;padding:3px}
+.stageTile{position:relative;min-width:0;border:1px solid #e1e5ef;border-radius:16px;background:#fff;color:#31405f;font:900 15px Vazir,sans-serif;box-shadow:0 4px 0 #d9deea,0 8px 16px rgba(39,53,91,.07)}
+.stageTile.done{background:#effcf7;color:#087d59;border-color:#c9eee1;box-shadow:0 4px 0 #b9e4d5}.stageTile.current{background:linear-gradient(145deg,#6b55db,#4935b5);color:#fff;border-color:#4935b5;box-shadow:0 5px 0 #302184,0 10px 22px rgba(68,48,169,.22)}
+.stageTile.locked{background:#f1f3f8;color:#a2a9b7;box-shadow:none}.stageTile small{display:block;font-size:8px;font-weight:700;opacity:.75;margin-top:2px}.stageTile:active:not(.locked){transform:translateY(3px);box-shadow:0 1px 0 #d9deea}
+.onlineHero{position:relative;overflow:hidden;padding:18px;border-radius:24px;color:#fff;background:linear-gradient(145deg,#6250d7,#34258e);box-shadow:0 8px 0 #291c75,0 20px 35px rgba(55,39,137,.23);flex:0 0 auto}
+.onlineHero::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;left:-70px;top:-85px;background:rgba(255,255,255,.1)}
+.onlineEyebrow{font-size:10px;color:#cdc8ff;margin-bottom:4px}.onlineHero h2{font-size:22px;line-height:1.25}.onlineHero p{font-size:11px;color:#dcd8ff;margin-top:4px}.cupClock{margin-top:13px;width:max-content;padding:7px 11px;border-radius:12px;background:rgba(18,10,72,.28);font-size:13px;font-weight:900;direction:ltr}
+.onlineMetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 auto}.onlineMetric{padding:11px 6px;text-align:center;border-radius:16px;background:#fff;border:1px solid #e5e8f2;box-shadow:0 8px 20px rgba(47,59,97,.07)}
+.onlineMetric b{display:block;color:#34258f;font-size:17px}.onlineMetric span{font-size:9px;color:#7c879b}.onlineActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto}.onlineActions .btn{font-size:12px;padding-inline:8px}
+.onlineListTitle{display:flex;align-items:center;justify-content:space-between;color:#536078;font-size:11px;font-weight:800;flex:0 0 auto}.emptyState{display:grid;place-items:center;text-align:center;min-height:130px;color:#7b8598;font-size:12px;padding:18px}.emptyState b{display:block;color:#273451;font-size:15px;margin-bottom:4px}
+@media(max-width:430px){.stageGrid{gap:6px}.stageTile{border-radius:13px;font-size:13px}.onlineHero{padding:16px}.onlineHero h2{font-size:20px}}
 </style>
 </head>
 <body>
@@ -438,8 +456,10 @@ body{color:var(--ink);background:var(--bg0);font-weight:600}
   </div>
   <div class="homeBtns">
     <button class="btn gold" onclick="G.play()">شروع مرحله <span id="hLv2">۱</span></button>
-    <button class="btn" onclick="G.daily()">چالش روزانه</button>
-    <button class="btn" onclick="G.show('lead');G.drawLead()">جدول رقابت</button>
+    <button class="btn" onclick="G.openStages()">مراحل</button>
+    <button class="btn" onclick="G.openOnline()">آنلاین</button>
+    <button class="btn" onclick="G.openOnline('tournament')">تورنومنت</button>
+    <button class="btn" onclick="G.openLead('global')">لیدربورد واقعی</button>
     <button class="btn ghost" onclick="G.show('ach');G.drawAch()">دستاوردها</button>
     <button class="btn ghost" onclick="G.openProfile()">پروفایل</button>
   </div>
@@ -480,16 +500,59 @@ body{color:var(--ink);background:var(--bg0);font-weight:600}
   </div>
 </div>
 
+<!-- ======== STAGES ======== -->
+<div class="screen" id="stages">
+  <div class="head">
+    <div class="ico" onclick="G.show('home')">→</div><h1>نقشه مراحل</h1>
+    <div class="chip" id="stageProgress">—</div>
+  </div>
+  <div class="stageSummary">
+    <div class="mini"><b id="stageNow">۱</b><span>مرحله فعلی</span></div>
+    <div class="mini"><b id="stageDone">۰</b><span>تمام‌شده</span></div>
+    <div class="mini"><b id="stageStars">۰</b><span>سه‌ستاره</span></div>
+  </div>
+  <div class="stageGrid" id="stageGrid"></div>
+  <div class="pager">
+    <div class="ico" onclick="G.stagePage(-1)">›</div>
+    <span id="stagePg">۱ / ۱</span>
+    <div class="ico" onclick="G.stagePage(1)">‹</div>
+  </div>
+</div>
+
+<!-- ======== ONLINE HUB ======== -->
+<div class="screen" id="online">
+  <div class="head">
+    <div class="ico" onclick="G.show('home')">→</div><h1>باشگاه آنلاین</h1>
+    <div class="chip"><span class="onlineDot" id="onlineDot"></span><b id="onlineStatus">اتصال…</b></div>
+  </div>
+  <div class="onlineHero">
+    <div class="onlineEyebrow">تورنومنت زنده</div>
+    <h2 id="cupTitle">جام سه‌روزه کلم‌پیچ</h2>
+    <p id="cupPrize">نشان قهرمان + ۵۰۰ اعتبار</p>
+    <div class="cupClock" id="cupClock">--:--:--</div>
+  </div>
+  <div class="onlineMetrics">
+    <div class="onlineMetric"><b id="onlineCount">—</b><span>بازیکن آنلاین</span></div>
+    <div class="onlineMetric"><b id="realRank">—</b><span>رتبه جهانی</span></div>
+    <div class="onlineMetric"><b id="cupRank">—</b><span>رتبه جام</span></div>
+  </div>
+  <div class="onlineListTitle"><span>نفرات برتر تورنومنت</span><span id="onlineUpdated">همین حالا</span></div>
+  <div class="list" id="onlineTop"></div>
+  <div class="onlineActions">
+    <button class="btn" onclick="G.openLead('tournament')">جدول کامل جام</button>
+    <button class="btn ghost" onclick="Online.refresh(true)">به‌روزرسانی</button>
+  </div>
+</div>
+
 <!-- ======== LEADERBOARD ======== -->
 <div class="screen" id="lead">
   <div class="head">
-    <div class="ico" onclick="G.show('home')">→</div><h1>🏆 لیدربورد</h1>
+    <div class="ico" onclick="G.show('home')">→</div><h1>لیدربورد آنلاین</h1>
     <div class="chip" id="myRank">—</div>
   </div>
   <div class="tabs">
     <div class="tab on" data-lb="global" onclick="G.lbTab('global')">جهانی</div>
-    <div class="tab" data-lb="week" onclick="G.lbTab('week')">هفتگی</div>
-    <div class="tab" data-lb="friend" onclick="G.lbTab('friend')">دوستان</div>
+    <div class="tab" data-lb="tournament" onclick="G.lbTab('tournament')">تورنومنت</div>
   </div>
   <div class="list" id="lbList"></div>
   <div class="pager">
@@ -577,13 +640,50 @@ const buzz=ms=>{if(S.haptic&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e
 
 /* ================= STATE ================= */
 const KEY="kalamepich_v1";
-const DEF={name:"بازیکن",avatar:"🦊",level:1,score:0,coins:80,combo:0,bestCombo:0,
+const DEF={name:"بازیکن",avatar:"🦊",level:1,maxLevel:1,score:0,coins:80,combo:0,bestCombo:0,
   perfect:0,fastest:0,noHint:0,chunks:0,dailyDone:0,lastDaily:"",achs:[],
   sound:true,haptic:true,week:0,seed:Math.floor(Math.random()*1e9)};
 let S=load();
 function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{...DEF}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function tier(sc){let t=TIERS[0];for(const x of TIERS)if(sc>=x[0])t=x;return t}
+S.maxLevel=Math.max(Number(S.maxLevel||1),Number(S.level||1));save();
+
+/* ================= REAL ONLINE ================= */
+const ONLINE_KEY="kalm_pich_online_v1";
+const Online={
+  auth:(()=>{try{return JSON.parse(localStorage.getItem(ONLINE_KEY)||"{}")||{}}catch(e){return{}}})(),
+  snapshot:null,ready:null,pulse:null,
+  async request(body){
+    const opt=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{};
+    const url="/api/online"+(body?"":this.auth.id?"?player="+encodeURIComponent(this.auth.id):"");
+    const res=await fetch(url,opt);let data={};try{data=await res.json()}catch(e){}
+    if(!res.ok||!data.ok)throw new Error(data.error||"online_unavailable");
+    return data;
+  },
+  async ensure(force=false){
+    if(this.ready&&!force)return this.ready;
+    this.ready=(async()=>{
+      try{
+        const data=await this.request({action:"register",id:this.auth.id,token:this.auth.token,name:S.name,avatar:S.avatar});
+        this.auth={id:data.player.id,token:data.token};localStorage.setItem(ONLINE_KEY,JSON.stringify(this.auth));
+        this.startPulse();return data.player;
+      }catch(error){this.ready=null;throw error}
+    })();
+    return this.ready;
+  },
+  setStatus(kind,text){const dot=$("#onlineDot"),label=$("#onlineStatus");if(dot)dot.classList.toggle("live",kind==="live");if(label)label.textContent=text},
+  async refresh(loud=false){
+    this.setStatus("wait","اتصال…");
+    try{await this.ensure();this.snapshot=await this.request();this.setStatus("live","زنده");G.renderOnline();if(G.scr==="lead")G.drawLead();if(loud)toast("اطلاعات آنلاین شد");return this.snapshot}
+    catch(error){this.setStatus("off","آفلاین");G.renderOnlineError();if(loud)toast("اتصال آنلاین برقرار نشد");return null}
+  },
+  async submit(earned,level,roundId){
+    try{await this.ensure();await this.request({action:"submit",id:this.auth.id,token:this.auth.token,earned,level,roundId});this.refresh(false)}catch(error){console.warn("online score pending",error.message)}
+  },
+  async heartbeat(){try{if(!this.auth.id)return;await this.request({action:"heartbeat",id:this.auth.id,token:this.auth.token})}catch(e){}},
+  startPulse(){if(this.pulse)return;this.pulse=setInterval(()=>{if(!document.hidden)this.heartbeat()},45000)}
+};
 
 /* ================= FX ================= */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");
@@ -661,8 +761,8 @@ function myRankIn(kind){const l=bots(kind);return[l.findIndex(x=>x.me)+1,l.lengt
 
 /* ================= GAME ================= */
 const G={
-  scr:"home",pz:null,placed:[],editorText:"",cursor:0,time:60,max:60,timer:null,solved:false,
-  hintsUsed:0,started:0,isDaily:false,lbKind:"global",lbP:0,achP:0,
+  scr:"home",pz:null,placed:[],editorText:"",cursor:0,time:60,max:60,timer:null,solved:false,roundId:"",
+  hintsUsed:0,started:0,isDaily:false,lbKind:"global",lbP:0,achP:0,stageP:0,cupTimer:null,
 
   difficulty(level=this.pz?.level||S.level){
     if(level<5)return ["آسان","easy"];
@@ -690,6 +790,7 @@ const G={
     this.isDaily=!!daily;
     this.pz=makePuzzle(S.level,seed);
     this.placed=[];this.hintsUsed=0;this.solved=false;
+    this.roundId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
     this.max=this.isDaily?this.smartTime(this.pz):this.smartTime(this.pz);
     this.time=this.max;this.started=Date.now();
     this.show("game");this.render();this.tick();
@@ -823,7 +924,7 @@ const G={
   win(){
     if(this.solved)return;this.solved=true;
     clearInterval(this.timer);
-    const pz=this.pz,secs=Math.round((Date.now()-this.started)/1000);
+    const pz=this.pz,secs=Math.round((Date.now()-this.started)/1000),completedLevel=S.level;
     const b=$("#board");b.classList.add("win","shine");
     $("#scrambleLine").classList.add("hide");
     $("#slots").innerHTML='<div class="solved">'+pz.phrase+'</div>';
@@ -848,8 +949,9 @@ const G={
     const coins=10+stars*5+(this.isDaily?25:0);
 
     S.score+=tot;S.coins+=coins;
-    if(this.isDaily){S.dailyDone++;S.lastDaily=this._dkey}else S.level++;
+    if(this.isDaily){S.dailyDone++;S.lastDaily=this._dkey}else{S.level++;S.maxLevel=Math.max(S.maxLevel,S.level)}
     save();
+    Online.submit(tot,completedLevel,this.roundId);
     const unlocked=this.checkAch();
     setTimeout(()=>this.winModal({pz,base,tb,cb,hp,tot,stars,coins,secs,unlocked}),820);
   },
@@ -909,9 +1011,9 @@ const G={
   },
   pTime(){if(!this.spend(25))return;this.time=Math.min(35,this.time+20);this.max=Math.max(this.max,this.time);
     $("#gTime").textContent=fa(this.time);beep(1000,.14);toast("+۲۰ ثانیه ⏰")},
-  pMix(){this.editorText=this.startEditorText();this.cursor=this.editorText.length;this.renderEditor();beep(420,.08,"triangle");buzz(8)},
+  pMix(){this.editorText=this.startEditorText();this.cursor=0;this.renderEditor();beep(420,.08,"triangle");buzz(8)},
   pSkip(){if(!this.spend(60))return;clearInterval(this.timer);
-    toast("مرحله رد شد ⏭");S.level++;S.combo=0;save();setTimeout(()=>this.play(),400)},
+    toast("مرحله رد شد ⏭");S.level++;S.maxLevel=Math.max(S.maxLevel,S.level);S.combo=0;save();setTimeout(()=>this.play(),400)},
 
   /* ---- modal ---- */
   modal(html){$("#modal").innerHTML=html;$("#mask").classList.add("on")},
@@ -935,35 +1037,64 @@ const G={
   },
   achPage(d){this.achP+=d;this.drawAch()},
 
-  /* ---- leaderboard ---- */
-  lbTab(k){this.lbKind=k;this.lbP=0;
-    $$("#lead .tab").forEach(t=>t.classList.toggle("on",t.dataset.lb===k));this.drawLead()},
+  /* ---- stages ---- */
+  openStages(){this.stageP=Math.floor((Math.max(1,S.level)-1)/20);this.show("stages");this.drawStages()},
+  drawStages(){
+    const per=20,pages=Math.max(3,Math.ceil(Math.max(S.maxLevel,S.level)/per));
+    this.stageP=Math.min(Math.max(0,this.stageP),pages-1);
+    const start=this.stageP*per+1;
+    $("#stageGrid").innerHTML=Array.from({length:per},(_,i)=>{
+      const n=start+i,locked=n>S.maxLevel,current=n===S.level,done=n<S.maxLevel;
+      return `<button class="stageTile ${locked?"locked":current?"current":done?"done":""}" ${locked?"disabled":""} onclick="G.selectStage(${n})">${fa(n)}<small>${locked?"قفل":current?"ادامه":done?"تکرار":"باز"}</small></button>`
+    }).join("");
+    $("#stagePg").textContent=fa(this.stageP+1)+" / "+fa(pages);
+    $("#stageProgress").textContent=fa(S.maxLevel)+" مرحله باز";
+    $("#stageNow").textContent=fa(S.level);$("#stageDone").textContent=fa(Math.max(0,S.maxLevel-1));$("#stageStars").textContent=fa(S.perfect);
+  },
+  stagePage(d){this.stageP+=d;this.drawStages()},
+  selectStage(n){if(n>S.maxLevel)return;S.level=n;save();this.play()},
+
+  /* ---- online hub ---- */
+  openOnline(){this.show("online");this.renderOnlineLoading();Online.refresh(false)},
+  renderOnlineLoading(){
+    $("#onlineTop").innerHTML='<div class="emptyState"><div><b>در حال اتصال به مسابقه…</b>اطلاعات بازیکن‌ها از سرور دریافت می‌شود</div></div>';
+  },
+  renderOnlineError(){if(this.scr!=="online"&&this.scr!=="lead")return;
+    const target=this.scr==="online"?"#onlineTop":"#lbList";
+    $(target).innerHTML='<div class="emptyState"><div><b>اتصال برقرار نیست</b>برای دیدن رقابت واقعی، نسخه Netlify را باز کن</div></div>'},
+  renderOnline(){
+    if(this.scr!=="online"||!Online.snapshot)return;
+    const d=Online.snapshot,c=d.cup;
+    $("#onlineCount").textContent=fa(d.online);$("#realRank").textContent=d.myRank?fa(d.myRank):"—";$("#cupRank").textContent=c.myRank?fa(c.myRank):"—";
+    $("#cupTitle").textContent=c.title;$("#cupPrize").textContent=c.prize;$("#onlineUpdated").textContent="همین حالا";
+    const rows=d.tournament.slice(0,5);$("#onlineTop").innerHTML=rows.length?this.leaderRows(rows):'<div class="emptyState"><div><b>اولین قهرمان باش</b>هنوز امتیازی در این جام ثبت نشده</div></div>';
+    clearInterval(this.cupTimer);const tick=()=>{$("#cupClock").textContent=this.clock(Math.max(0,c.endAt-Date.now()))};tick();this.cupTimer=setInterval(tick,1000);
+  },
+  clock(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(n=>String(n).padStart(2,"0")).join(":")},
+  leaderRows(list,offset=0){const M=["🥇","🥈","🥉"];
+    return list.map((u,i)=>{const r=offset+i,me=u.id===Online.auth.id,t=tier(u.score||0);return `<div class="lb ${me?"me":""} ${r<3?"top"+(r+1):""}"><div class="rk">${r<3?M[r]:fa(r+1)}</div><div class="av">${u.avatar}</div><div class="nm">${me?"تو":u.name}<i>${u.level?"مرحله "+fa(u.level):t[2]+" "+t[1]}</i></div><div class="sc">${fa(u.score||0)}</div></div>`}).join("")
+  },
+
+  /* ---- real leaderboard ---- */
+  openLead(k="global"){this.lbKind=k;this.lbP=0;this.show("lead");$$("#lead .tab").forEach(t=>t.classList.toggle("on",t.dataset.lb===k));$("#lbList").innerHTML='<div class="emptyState"><div><b>در حال دریافت رتبه‌ها…</b></div></div>';Online.refresh(false)},
+  lbTab(k){this.lbKind=k;this.lbP=0;$$("#lead .tab").forEach(t=>t.classList.toggle("on",t.dataset.lb===k));this.drawLead()},
   drawLead(){
-    const list=bots(this.lbKind),per=this.fit('#lbList',63),pages=Math.ceil(list.length/per);
-    const meIdx=list.findIndex(x=>x.me);
-    if(this._lbInit!==this.lbKind){this.lbP=Math.floor(meIdx/per);this._lbInit=this.lbKind}
-    this.lbP=Math.min(Math.max(0,this.lbP),pages-1);
-    const M=["🥇","🥈","🥉"];
-    $("#lbList").innerHTML=list.slice(this.lbP*per,this.lbP*per+per).map((u,i)=>{
-      const r=this.lbP*per+i;
-      const t=tier(u.s);
-      return `<div class="lb ${u.me?"me":""} ${r<3?"top"+(r+1):""}" style="animation-delay:${i*.04}s">
-        <div class="rk">${r<3?M[r]:fa(r+1)}</div>
-        <div class="av">${u.a}</div>
-        <div class="nm">${u.me?"تو":u.n}<i>${t[2]} ${t[1]}</i></div>
-        <div class="sc">${fa(u.s)}</div></div>`}).join("");
+    if(this.scr!=="lead")return;if(!Online.snapshot){this.renderOnlineError();return}
+    const list=this.lbKind==="tournament"?Online.snapshot.tournament:Online.snapshot.leaderboard;
+    const per=this.fit('#lbList',63),pages=Math.max(1,Math.ceil(list.length/per));this.lbP=Math.min(Math.max(0,this.lbP),pages-1);
+    const slice=list.slice(this.lbP*per,this.lbP*per+per);$("#lbList").innerHTML=slice.length?this.leaderRows(slice,this.lbP*per):'<div class="emptyState"><div><b>هنوز رتبه‌ای ثبت نشده</b>اولین مرحله آنلاین را تمام کن</div></div>';
     $("#lbPg").textContent=fa(this.lbP+1)+" / "+fa(pages);
-    $("#myRank").innerHTML="رتبه تو: <b>"+fa(meIdx+1)+"</b>";
+    const rank=this.lbKind==="tournament"?Online.snapshot.cup.myRank:Online.snapshot.myRank;$("#myRank").innerHTML="رتبه تو: <b>"+(rank?fa(rank):"—")+"</b>";
   },
   lbPage(d){this.lbP+=d;this.drawLead()},
   fit(sel,rowH){const h=$(sel).clientHeight||420;return Math.max(4,Math.floor((h+7)/rowH))},
 
   /* ---- profile ---- */
   openProfile(){
-    const t=tier(S.score),[r,n]=myRankIn("global");
+    const t=tier(S.score),r=Online.snapshot?.myRank,n=Online.snapshot?.leaderboard?.length;
     this.modal(`
       <h2>${S.avatar} ${S.name}</h2>
-      <div class="sub">${t[2]} رتبه ${t[1]} · جایگاه ${fa(r)} از ${fa(n)}</div>
+      <div class="sub">${t[2]} رتبه ${t[1]} · ${r?"جایگاه آنلاین "+fa(r)+" از "+fa(n):"برای رتبه آنلاین وارد باشگاه شو"}</div>
       <div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
         ${AVAT.slice(0,10).map(a=>`<div class="ico" style="font-size:20px" onclick="G.setAv('${a}')">${a}</div>`).join("")}
       </div>
@@ -984,9 +1115,9 @@ const G={
         <button class="btn grow" onclick="G.close()">بستن</button>
       </div>`);
   },
-  setAv(a){S.avatar=a;save();beep(700,.08);this.openProfile()},
+  setAv(a){S.avatar=a;save();Online.ensure(true).catch(()=>{});beep(700,.08);this.openProfile()},
   tog(k){S[k]=!S[k];save();this.openProfile()},
-  rename(){const n=prompt("نام تو:",S.name);if(n&&n.trim()){S.name=n.trim().slice(0,16);save()}this.openProfile()},
+  rename(){const n=prompt("نام تو:",S.name);if(n&&n.trim()){S.name=n.trim().slice(0,16);save();Online.ensure(true).catch(()=>{})}this.openProfile()},
 
   back(){
     if($("#mask").classList.contains("on")){this.close();return true}
