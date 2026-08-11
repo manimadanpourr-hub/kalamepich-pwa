@@ -738,9 +738,7 @@ const G={
     // Words stay in their natural order; only the spaces are removed.
     $("#scrambleLine").textContent=S.level<8?"فاصله‌های اشتباه را اصلاح کن":S.level<18?"فاصله‌های درست را پیدا کن":"فاصله‌های عبارت را بساز";
     $("#scrambleLine").classList.remove("hide");
-    this.editorText=this.startEditorText();
-    const firstSpace=this.editorText.indexOf(" ");
-    this.cursor=firstSpace>=0?firstSpace:0;this.renderEditor();
+    this.editorText=this.startEditorText();this.cursor=0;this.renderEditor();
     this.drawSlots();this.pwState();
   },
 
