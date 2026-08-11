@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>کلمه‌پیچ</title>
+<title>کلم‌پیچ</title>
 <style>
 @font-face{font-family:Vazir;src:url(vazir-medium.woff2) format("woff2");font-weight:400 600;font-display:block}
 @font-face{font-family:Vazir;src:url(vazir-bold.woff2) format("woff2");font-weight:700 900;font-display:block}
@@ -352,6 +352,71 @@ body{font-weight:500;background:var(--bg0)}
   .editorControls{grid-template-columns:44px 1.25fr 1.25fr 44px 1.15fr;gap:5px}.editKey{height:46px;font-size:10px}
   .powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== KALAM PICH / SnappPay-inspired 3D fintech theme ===== */
+:root{
+  --sky:#397af3;--blue:#2869e8;--sign:#5541c7;--deep:#30227f;
+  --bg0:#f4f6fc;--bg1:#e9edfa;--gold:#7b61e8;--gold2:#5b43ce;--goldD:#35258f;
+  --ok:#14c98b;--bad:#ed5471;--ink:#17213a;--dim:#68738a;--dim2:#8b94a8;
+  --card:#fff;--line:#e5e8f2
+}
+html{background:#eef1f9;color-scheme:light}
+body{color:var(--ink);background:var(--bg0);font-weight:600}
+#bg{background:
+  radial-gradient(65% 45% at 8% 0%,rgba(97,132,255,.24),transparent 70%),
+  radial-gradient(55% 38% at 96% 18%,rgba(123,97,232,.17),transparent 72%),
+  linear-gradient(165deg,#f9faff 0%,#f0f3fb 48%,#e9edf8 100%)}
+#bg::before{opacity:.42;background-image:radial-gradient(rgba(71,89,136,.12) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,#000,transparent 72%)}
+#bg::after{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(228,233,247,.42))}
+#glow{display:block;position:fixed;width:38vw;height:38vw;min-width:240px;min-height:240px;right:-14vw;bottom:-20vw;border-radius:50%;background:rgba(69,102,231,.14);filter:blur(2px);pointer-events:none}
+.screen{max-width:920px;margin:auto;padding:calc(var(--st) + 12px) 14px calc(var(--sb) + 12px);gap:10px}
+.screen.on{animation:sIn .32s cubic-bezier(.2,.75,.2,1)}
+.chip{min-height:40px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.86);border:1px solid rgba(58,75,120,.1);border-radius:14px;padding:7px 11px;color:#59647a;box-shadow:0 5px 16px rgba(36,52,94,.07)}
+.chip b{color:#34258f}.ico{width:42px;height:42px;border-radius:14px;background:#fff;color:#31405f;border:1px solid rgba(58,75,120,.1);box-shadow:0 5px 16px rgba(36,52,94,.08)}
+.ico:focus-visible,.btn:focus-visible,.editKey:focus-visible,.pw:focus-visible{outline:3px solid rgba(30,111,232,.25);outline-offset:3px}
+.card{background:rgba(255,255,255,.9);border:1px solid rgba(54,70,112,.09);border-radius:22px;box-shadow:0 18px 50px rgba(47,59,97,.09);backdrop-filter:blur(16px)}
+.btn{min-height:48px;border-radius:15px;padding:13px 17px;background:linear-gradient(145deg,#367cf3,#2663dd);color:#fff;border:1px solid rgba(35,85,190,.28);box-shadow:0 6px 0 #194aa8,0 11px 24px rgba(39,94,207,.22);font-size:15px;font-weight:800}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #194aa8,0 5px 12px rgba(39,94,207,.16)}
+.btn.gold{background:linear-gradient(145deg,#745ce1,#5039bf);color:#fff;border-color:#4d37b8;box-shadow:0 7px 0 #33218b,0 14px 28px rgba(74,52,175,.28)}
+.btn.gold:active{transform:translateY(5px);box-shadow:0 2px 0 #33218b,0 6px 16px rgba(74,52,175,.2)}
+.btn.ghost{background:#fff;color:#31405f;border-color:#e1e5ef;box-shadow:0 5px 0 #d9deeb,0 10px 22px rgba(48,62,104,.08)}
+#home{justify-content:center;max-width:560px}.sign{width:min(100%,390px);margin-inline:auto;perspective:900px;isolation:isolate;filter:none}
+.sign::before,.sign::after,.posts{display:none}
+.payBrand{width:max-content;max-width:92%;margin:0 auto 22px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid rgba(55,70,112,.09);box-shadow:0 8px 24px rgba(45,57,96,.08);color:#536078;font-size:11px;display:flex;align-items:center;gap:7px;position:relative;z-index:8}
+.payBrand span{width:8px;height:8px;border-radius:50%;background:#14c98b;box-shadow:0 0 0 4px rgba(20,201,139,.13)}
+.payStack{position:absolute;z-index:-1;inset:52px 16px 0;transform:rotateX(61deg) rotateZ(-8deg) translateY(-16px);transform-style:preserve-3d;pointer-events:none}
+.payStack i{position:absolute;inset:0;border-radius:30px;border:1px solid rgba(255,255,255,.54);background:linear-gradient(135deg,#94a8ff,#6b55df);box-shadow:0 18px 35px rgba(64,48,149,.16)}
+.payStack i:nth-child(1){transform:translateZ(-46px) translate(18px,28px);opacity:.26}.payStack i:nth-child(2){transform:translateZ(-30px) translate(12px,19px);opacity:.42}.payStack i:nth-child(3){transform:translateZ(-15px) translate(6px,10px);opacity:.62}.payStack i:nth-child(4){transform:translateZ(0);opacity:.82}
+.signFace{position:relative;z-index:3;padding:0;border-radius:28px;background:transparent;transform:rotateX(1.5deg);filter:none}
+.signInner{position:relative;overflow:hidden;border-radius:28px;padding:26px 34px;background:linear-gradient(145deg,#6250d7 0%,#3f2fae 55%,#2e237e 100%);border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 0 #291d73,0 26px 50px rgba(55,39,137,.26)}
+.signInner::before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-80px;top:-110px;background:rgba(255,255,255,.11)}
+.signInner::after{display:block;content:"";position:absolute;left:24px;right:24px;bottom:14px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.signInner small{position:relative;z-index:1;display:block;color:#c9c3ff;font-size:11px;font-weight:700;margin-bottom:3px}.signInner h1{position:relative;z-index:1;color:#fff;font-size:clamp(40px,10vw,57px);line-height:1;letter-spacing:-2.5px;text-shadow:0 3px 0 rgba(21,12,73,.32)}
+.tagline{margin-top:25px;color:#68738a;font-size:13px}.homeCard{margin-top:14px;padding:11px 8px;background:rgba(255,255,255,.78)}
+.stat{border-left-color:#edf0f7}.stat b{color:#273451;font-size:20px}.stat.g b{color:#5b43ce}.stat i{color:#8790a2;font-size:10px}
+.homeBtns{gap:10px;margin-top:14px}.homeBtns .btn:first-child{font-size:17px;padding:15px}.homeBtns .btn:nth-child(3){background:linear-gradient(145deg,#2f7eef,#1e64db)}
+#game{max-width:900px;width:100%;gap:9px}.topbar{gap:7px}.timerBadge{min-width:80px;border-radius:14px;background:#fff;color:#3e4b65;border:1px solid #e5e8f1;box-shadow:0 6px 18px rgba(40,55,98,.08)}
+.timerDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#14c98b;margin-left:5px;box-shadow:0 0 0 4px rgba(20,201,139,.13)}
+.timerBadge b{color:#263451}.timerBadge.hot b{color:#d9385e}
+.tbar{height:7px;background:#dfe4f0;box-shadow:inset 0 1px 2px rgba(38,52,88,.08)}.tbar i{background:linear-gradient(90deg,#14c98b,#42dbaf);box-shadow:0 0 12px rgba(20,201,139,.25)}
+.stage{gap:10px;justify-content:center}.hintline{font-size:11px;color:#748096}.difficultyPill{margin-right:6px;border:0;background:#e8fbf4;color:#07845d}.difficultyPill.mid{background:#fff4d9;color:#a36a00}.difficultyPill.hard{background:#ffeaee;color:#b72d4d}
+.frame{padding:0;border-radius:28px;background:transparent;box-shadow:none;overflow:visible}
+.board{min-height:28vh;border-radius:28px;padding:19px 13px;gap:12px;background:linear-gradient(145deg,#6552d8 0%,#4634b4 56%,#342789 100%);border:1px solid rgba(255,255,255,.26);box-shadow:0 10px 0 #2b2175,0 25px 46px rgba(59,43,145,.24),inset 0 1px rgba(255,255,255,.24)}
+.board::before{display:block;content:"";position:absolute;inset:9px 10px auto;height:42%;border-radius:21px;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent);pointer-events:none}
+.boardPrompt{position:relative;color:#d4d0ff;font-size:11px}.textEditor{position:relative;height:72px;border-radius:18px;border:1px solid rgba(255,255,255,.22);background:rgba(24,16,80,.25);color:#fff;font-size:clamp(20px,4.6vw,33px);box-shadow:inset 0 2px 8px rgba(15,8,61,.18);padding:0 14px}
+.editorCursor{background:#53e1b3;box-shadow:0 0 0 3px rgba(83,225,179,.15),0 0 16px rgba(83,225,179,.56)}
+.tray{min-height:0;padding-top:3px}.editorDeck{padding:10px;border:1px solid rgba(54,70,112,.08);border-radius:19px;background:rgba(255,255,255,.82);box-shadow:0 16px 36px rgba(45,58,99,.08);backdrop-filter:blur(14px)}
+.editorControls{grid-template-columns:48px 1.2fr 1.2fr 48px 1.15fr;gap:8px;margin-top:0}
+.editKey{height:48px;border-radius:13px;border:1px solid #e1e5ef;background:#fff;color:#30405e;box-shadow:0 4px 0 #d6dbe8,0 7px 14px rgba(39,53,91,.08);font-size:12px;font-weight:800}
+.editKey:active{transform:translateY(3px);background:#f9faff;box-shadow:0 1px 0 #d6dbe8}.editKey.space{color:#087d59;background:#effcf7;border-color:#ccefe3;box-shadow:0 4px 0 #b9e5d6}.editKey.delete{color:#bd3655;background:#fff3f5;border-color:#f4d6dd;box-shadow:0 4px 0 #ebc5ce}
+.editKey.check{background:linear-gradient(145deg,#317cf2,#1f60d3);color:#fff;border-color:#1e59c2;box-shadow:0 4px 0 #17479e,0 8px 16px rgba(34,92,199,.18)}
+.powers{gap:7px}.pw{max-width:none;min-height:53px;border-radius:14px;padding:7px 3px;background:rgba(255,255,255,.86);color:#34415d;border:1px solid rgba(54,70,112,.09);box-shadow:0 7px 18px rgba(42,56,96,.07);backdrop-filter:blur(12px)}
+.pw span{font-size:16px;color:#5842c4}.pw i{font-size:9px;color:#738097}.pw b{font-size:9px;color:#5b43ce}
+.modal{border-radius:24px;background:#fff;color:#17213a;border:1px solid #e5e8f2;box-shadow:0 28px 70px rgba(38,47,79,.24)}
+.modal h2,.modal h3{color:#1b2843}.lrow,.lb,.ach{border-radius:14px;background:#f6f7fb;color:#263450;border-color:#e6e9f2}.overlay{background:rgba(31,38,65,.48);backdrop-filter:blur(8px)}
+.toast{background:#273451;color:#fff;border-color:rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(33,43,76,.28)}
+@media(max-width:430px){.screen{padding-inline:10px}.sign{width:min(94%,350px)}.payBrand{margin-bottom:19px}.signInner{padding:23px 28px}.board{min-height:25vh}.textEditor{height:64px;padding-inline:9px}.editorDeck{padding:8px}.editorControls{grid-template-columns:44px 1.25fr 1.25fr 44px 1.15fr;gap:6px}.editKey{height:46px;font-size:10px}.powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
+@media(max-height:700px){.payBrand{margin-bottom:15px}.signInner{padding-block:19px}.tagline{margin-top:18px}.homeCard{margin-top:9px}.homeBtns{margin-top:10px;gap:8px}.board{min-height:25vh;padding-block:14px}.textEditor{height:60px}.pw{min-height:48px}}
 </style>
 </head>
 <body>
@@ -361,7 +426,9 @@ body{font-weight:500;background:var(--bg0)}
 <div class="screen on" id="home">
   <div class="grow"></div>
   <div class="sign">
-    <div class="signFace"><div class="signInner"><h1>کلمه‌پیچ</h1></div></div>
+    <div class="payBrand"><span></span> تجربه‌ی بازی برای اسنپ‌پی</div>
+    <div class="payStack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="signFace"><div class="signInner"><small>بازی واژه‌ها</small><h1>کلم‌پیچ</h1></div></div>
     <div class="posts"><i></i><i></i><u></u></div>
   </div>
   <div class="tagline">فاصله‌ها را پیدا کن، عبارت را بساز</div>
@@ -372,11 +439,11 @@ body{font-weight:500;background:var(--bg0)}
     <div class="stat"><b id="hRk">🥉</b><i>رتبه</i></div>
   </div>
   <div class="homeBtns">
-    <button class="btn gold" onclick="G.play()">شروع مرحله <span id="hLv2">۱</span> ◀</button>
-    <button class="btn" onclick="G.daily()">🎯 چالش روزانه</button>
-    <button class="btn" onclick="G.show('lead');G.drawLead()">🏆 لیدربورد</button>
-    <button class="btn ghost" onclick="G.show('ach');G.drawAch()">🏅 دستاوردها</button>
-    <button class="btn ghost" onclick="G.openProfile()">👤 پروفایل</button>
+    <button class="btn gold" onclick="G.play()">شروع مرحله <span id="hLv2">۱</span></button>
+    <button class="btn" onclick="G.daily()">چالش روزانه</button>
+    <button class="btn" onclick="G.show('lead');G.drawLead()">جدول رقابت</button>
+    <button class="btn ghost" onclick="G.show('ach');G.drawAch()">دستاوردها</button>
+    <button class="btn ghost" onclick="G.openProfile()">پروفایل</button>
   </div>
   <div class="grow"></div>
 </div>
@@ -386,12 +453,12 @@ body{font-weight:500;background:var(--bg0)}
   <div class="topbar">
     <div class="ico" onclick="G.quit()">✕</div>
     <div class="chip" id="gLv">مرحله ۱</div>
-    <div class="chip">💰<b id="gCo">۰</b></div>
-    <div class="chip">⭐<b id="gSc">۰</b></div>
+    <div class="chip">اعتبار <b id="gCo">۰</b></div>
+    <div class="chip">امتیاز <b id="gSc">۰</b></div>
   </div>
   <div class="row">
     <div class="tbar" id="tbar"><i style="width:100%"></i></div>
-    <span class="timerBadge" id="timerBadge"><span>⏱</span><b id="gTime">۳۰</b><small>ثانیه</small></span>
+    <span class="timerBadge" id="timerBadge"><span class="timerDot"></span><b id="gTime">۳۰</b><small>ثانیه</small></span>
   </div>
 
   <div class="stage">
@@ -409,10 +476,10 @@ body{font-weight:500;background:var(--bg0)}
   </div>
 
   <div class="powers">
-    <div class="pw" id="pwHint" onclick="G.pHint()"><span>💡</span><i>راهنما</i><b>۳۰</b></div>
-    <div class="pw" id="pwTime" onclick="G.pTime()"><span>⏰</span><i>+۲۰ ثانیه</i><b>۲۵</b></div>
+    <div class="pw" id="pwHint" onclick="G.pHint()"><span>؟</span><i>راهنما</i><b>۳۰</b></div>
+    <div class="pw" id="pwTime" onclick="G.pTime()"><span>＋</span><i>زمان بیشتر</i><b>۲۵</b></div>
     <div class="pw" id="pwMix" onclick="G.pMix()"><span>↺</span><i>شروع دوباره</i><b>رایگان</b></div>
-    <div class="pw" id="pwSkip" onclick="G.pSkip()"><span>⏭</span><i>رد کردن</i><b>۶۰</b></div>
+    <div class="pw" id="pwSkip" onclick="G.pSkip()"><span>»</span><i>رد کردن</i><b>۶۰</b></div>
   </div>
 </div>
 
