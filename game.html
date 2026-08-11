@@ -204,13 +204,12 @@ body{font-family:Vazir,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 .editorCursor{display:inline-block;width:3px;height:1.25em;margin:0 1px;border-radius:3px;background:#ffe070;
   box-shadow:0 0 9px rgba(255,221,90,.85);vertical-align:middle;animation:cursorBlink .82s steps(1) infinite}
 @keyframes cursorBlink{50%{opacity:.15}}
-.editorControls{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr 1.25fr;gap:7px;margin-top:9px;direction:ltr}
+.editorControls{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr;gap:7px;margin-top:9px;direction:ltr}
 .editKey{height:46px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:linear-gradient(180deg,#183e70,#102d54);
   color:#eaf6ff;font:900 13px Vazir,sans-serif;box-shadow:0 3px 0 #07172d;cursor:pointer;touch-action:manipulation}
 .editKey strong{font-size:22px;line-height:1}.editKey.space{color:#89f0d2}.editKey.delete{color:#ffb4bf}
-.editKey.check{background:linear-gradient(180deg,#ffd66a,#f0aa2d);color:#173a66;box-shadow:0 3px 0 #9c6617}
 .editKey:active{transform:translateY(2px);box-shadow:none}
-@media(max-width:430px){.editorControls{grid-template-columns:.8fr 1fr 1fr .8fr 1.05fr;gap:5px}.editKey{font-size:11px;padding:0 4px}}
+@media(max-width:430px){.editorControls{grid-template-columns:.8fr 1fr 1fr .8fr;gap:5px}.editKey{font-size:11px;padding:0 4px}}
 
 .powers{display:flex;gap:9px;justify-content:center;flex:0 0 auto}
 .pw{flex:1;max-width:112px;background:var(--card);border:1px solid var(--line);
@@ -340,16 +339,16 @@ body{font-weight:500;background:var(--bg0)}
 .board::before{display:none}.boardPrompt{font-size:11px;color:#c5e4ff}.textEditor{height:68px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
   background:rgba(2,34,72,.25);font-size:clamp(20px,4.6vw,33px);box-shadow:none;padding:0 14px}
 .editorCursor{background:#ffe07a;box-shadow:0 0 8px rgba(255,224,122,.65)}.tray{min-height:0;padding:0}
-.editorDeck{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.editorControls{grid-template-columns:48px 1.2fr 1.2fr 48px 1.15fr;gap:7px;margin-top:0}
+.editorDeck{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.editorControls{grid-template-columns:48px 1fr 1fr 48px;gap:7px;margin-top:0}
 .editKey{height:48px;border-radius:13px;border:1px solid rgba(146,193,231,.14);background:#0b294a;color:#e9f5ff;box-shadow:none;font-size:12px}
 .editKey:active{transform:scale(.96);background:#10375f}.editKey.space{color:#79e5c2}.editKey.delete{color:#ff9faf}
-.editKey.check{background:#f2c45b;color:#15324f;border-color:#ffdc86;box-shadow:none}.powers{gap:6px}
+.powers{gap:6px}
 .pw{max-width:none;border-radius:13px;padding:7px 3px;background:#09223d;border-color:rgba(151,195,231,.13);box-shadow:none;backdrop-filter:none}
 .pw span{font-size:17px}.pw i{font-size:9px;color:#91aac1}.pw b{font-size:9px;color:#efc96e}
 .modal{border-radius:22px;background:#09213c;border:1px solid rgba(159,203,238,.15);box-shadow:0 24px 60px rgba(0,5,15,.55)}
 .lrow,.lb,.ach{border-radius:13px;background:#0b2949;border-color:rgba(159,203,238,.12)}
 @media(max-width:430px){.screen{padding-inline:9px}.board{min-height:25vh}.textEditor{height:62px;padding-inline:8px}
-  .editorControls{grid-template-columns:44px 1.25fr 1.25fr 44px 1.15fr;gap:5px}.editKey{height:46px;font-size:10px}
+  .editorControls{grid-template-columns:44px 1fr 1fr 44px;gap:5px}.editKey{height:46px;font-size:10px}
   .powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
@@ -406,16 +405,15 @@ body{color:var(--ink);background:var(--bg0);font-weight:600}
 .boardPrompt{position:relative;color:#d4d0ff;font-size:11px}.textEditor{position:relative;height:72px;border-radius:18px;border:1px solid rgba(255,255,255,.22);background:rgba(24,16,80,.25);color:#fff;font-size:clamp(20px,4.6vw,33px);box-shadow:inset 0 2px 8px rgba(15,8,61,.18);padding:0 14px}
 .editorCursor{background:#53e1b3;box-shadow:0 0 0 3px rgba(83,225,179,.15),0 0 16px rgba(83,225,179,.56)}
 .tray{min-height:0;padding-top:3px}.editorDeck{padding:10px;border:1px solid rgba(54,70,112,.08);border-radius:19px;background:rgba(255,255,255,.82);box-shadow:0 16px 36px rgba(45,58,99,.08);backdrop-filter:blur(14px)}
-.editorControls{grid-template-columns:48px 1.2fr 1.2fr 48px 1.15fr;gap:8px;margin-top:0}
+.editorControls{grid-template-columns:48px 1fr 1fr 48px;gap:8px;margin-top:0}
 .editKey{height:48px;border-radius:13px;border:1px solid #e1e5ef;background:#fff;color:#30405e;box-shadow:0 4px 0 #d6dbe8,0 7px 14px rgba(39,53,91,.08);font-size:12px;font-weight:800}
 .editKey:active{transform:translateY(3px);background:#f9faff;box-shadow:0 1px 0 #d6dbe8}.editKey.space{color:#087d59;background:#effcf7;border-color:#ccefe3;box-shadow:0 4px 0 #b9e5d6}.editKey.delete{color:#bd3655;background:#fff3f5;border-color:#f4d6dd;box-shadow:0 4px 0 #ebc5ce}
-.editKey.check{background:linear-gradient(145deg,#317cf2,#1f60d3);color:#fff;border-color:#1e59c2;box-shadow:0 4px 0 #17479e,0 8px 16px rgba(34,92,199,.18)}
 .powers{gap:7px}.pw{max-width:none;min-height:53px;border-radius:14px;padding:7px 3px;background:rgba(255,255,255,.86);color:#34415d;border:1px solid rgba(54,70,112,.09);box-shadow:0 7px 18px rgba(42,56,96,.07);backdrop-filter:blur(12px)}
 .pw span{font-size:16px;color:#5842c4}.pw i{font-size:9px;color:#738097}.pw b{font-size:9px;color:#5b43ce}
 .modal{border-radius:24px;background:#fff;color:#17213a;border:1px solid #e5e8f2;box-shadow:0 28px 70px rgba(38,47,79,.24)}
 .modal h2,.modal h3{color:#1b2843}.lrow,.lb,.ach{border-radius:14px;background:#f6f7fb;color:#263450;border-color:#e6e9f2}.overlay{background:rgba(31,38,65,.48);backdrop-filter:blur(8px)}
 .toast{background:#273451;color:#fff;border-color:rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(33,43,76,.28)}
-@media(max-width:430px){.screen{padding-inline:10px}.sign{width:min(94%,350px)}.payBrand{margin-bottom:19px}.signInner{padding:23px 28px}.board{min-height:25vh}.textEditor{height:64px;padding-inline:9px}.editorDeck{padding:8px}.editorControls{grid-template-columns:44px 1.25fr 1.25fr 44px 1.15fr;gap:6px}.editKey{height:46px;font-size:10px}.powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
+@media(max-width:430px){.screen{padding-inline:10px}.sign{width:min(94%,350px)}.payBrand{margin-bottom:19px}.signInner{padding:23px 28px}.board{min-height:25vh}.textEditor{height:64px;padding-inline:9px}.editorDeck{padding:8px}.editorControls{grid-template-columns:44px 1fr 1fr 44px;gap:6px}.editKey{height:46px;font-size:10px}.powers{gap:5px}.pw{padding-block:6px}.pw i,.pw b{font-size:8.5px}}
 @media(max-height:700px){.payBrand{margin-bottom:15px}.signInner{padding-block:19px}.tagline{margin-top:18px}.homeCard{margin-top:9px}.homeBtns{margin-top:10px;gap:8px}.board{min-height:25vh;padding-block:14px}.textEditor{height:60px}.pw{min-height:48px}}
 </style>
 </head>
@@ -470,7 +468,6 @@ body{color:var(--ink);background:var(--bg0);font-weight:600}
         <button class="editKey delete" onclick="G.deleteSpace()">⌫ حذف فاصله</button>
         <button class="editKey space" onclick="G.addSpace()">＋ فاصله</button>
         <button class="editKey" onclick="G.moveCursor(-1)" aria-label="حرکت به راست"><strong>→</strong></button>
-        <button class="editKey check" onclick="G.checkInput()">بررسی ✓</button>
       </div>
     </div></div>
   </div>
@@ -664,7 +661,7 @@ function myRankIn(kind){const l=bots(kind);return[l.findIndex(x=>x.me)+1,l.lengt
 
 /* ================= GAME ================= */
 const G={
-  scr:"home",pz:null,placed:[],editorText:"",cursor:0,time:60,max:60,timer:null,
+  scr:"home",pz:null,placed:[],editorText:"",cursor:0,time:60,max:60,timer:null,solved:false,
   hintsUsed:0,started:0,isDaily:false,lbKind:"global",lbP:0,achP:0,
 
   difficulty(level=this.pz?.level||S.level){
@@ -692,7 +689,7 @@ const G={
   play(seed,daily){
     this.isDaily=!!daily;
     this.pz=makePuzzle(S.level,seed);
-    this.placed=[];this.hintsUsed=0;
+    this.placed=[];this.hintsUsed=0;this.solved=false;
     this.max=this.isDaily?this.smartTime(this.pz):this.smartTime(this.pz);
     this.time=this.max;this.started=Date.now();
     this.show("game");this.render();this.tick();
@@ -765,7 +762,7 @@ const G={
   addSpace(){
     if(this.editorText[this.cursor-1]===" "||this.editorText[this.cursor]===" "){beep(190,.06,"square");return}
     this.editorText=this.editorText.slice(0,this.cursor)+" "+this.editorText.slice(this.cursor);
-    this.cursor++;this.renderEditor();beep(610,.055,"triangle");buzz(7);
+    this.cursor++;this.renderEditor();beep(610,.055,"triangle");buzz(7);this.checkAuto();
   },
   deleteSpace(){
     let i=-1;
@@ -773,7 +770,7 @@ const G={
     else if(this.editorText[this.cursor]===" ")i=this.cursor;
     if(i<0){toast("کرسر را کنار یک فاصله ببر");beep(180,.07,"square");return}
     this.editorText=this.editorText.slice(0,i)+this.editorText.slice(i+1);
-    if(i<this.cursor)this.cursor--;this.renderEditor();beep(280,.055,"triangle");buzz(7);
+    if(i<this.cursor)this.cursor--;this.renderEditor();beep(280,.055,"triangle");buzz(7);this.checkAuto();
   },
 
   drawSlots(){
@@ -806,6 +803,7 @@ const G={
     this.drawSlots();this.drawTray();
   },
   check(){
+    if(this.solved)return;
     const pz=this.pz;
     const got=this.editorText.replace(/[\u200c\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
     if(got===pz.phrase)this.win();
@@ -816,13 +814,14 @@ const G={
       S.combo=0;save();toast("هنوز درست نیست؛ فاصله‌ها را اصلاح کن");
     }
   },
-  checkInput(){
-    const value=this.editorText.trim();
-    if(!value){toast("اول پاسخ را وارد کن");return}
-    this.check();
+  checkAuto(){
+    if(this.solved||!this.pz)return;
+    const got=this.editorText.replace(/[\u200c\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
+    if(got===this.pz.phrase)this.win();
   },
 
   win(){
+    if(this.solved)return;this.solved=true;
     clearInterval(this.timer);
     const pz=this.pz,secs=Math.round((Date.now()-this.started)/1000);
     const b=$("#board");b.classList.add("win","shine");

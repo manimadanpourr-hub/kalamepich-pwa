@@ -1,5 +1,5 @@
-const CACHE = "kalamepich-v14";
-const ASSETS = ["./", "./index.html", "./game.html?v=14", "./manifest.webmanifest", "./icons/icon.svg", "./vazir-medium.woff2", "./vazir-bold.woff2"];
+const CACHE = "kalamepich-v15";
+const ASSETS = ["./", "./index.html", "./game.html?v=15", "./manifest.webmanifest", "./icons/icon.svg", "./vazir-medium.woff2", "./vazir-bold.woff2"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", event => {
