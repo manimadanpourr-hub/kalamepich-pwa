@@ -681,6 +681,11 @@ const Online={
   async submit(earned,level,roundId){
     try{await this.ensure();await this.request({action:"submit",id:this.auth.id,token:this.auth.token,earned,level,roundId});this.refresh(false)}catch(error){console.warn("online score pending",error.message)}
   },
+  async startRound(level,daily=false){
+    await this.ensure();
+    const data=await this.request({action:"start",id:this.auth.id,token:this.auth.token,level,daily});
+    return data.round;
+  },
   async heartbeat(){try{if(!this.auth.id)return;await this.request({action:"heartbeat",id:this.auth.id,token:this.auth.token})}catch(e){}},
   startPulse(){if(this.pulse)return;this.pulse=setInterval(()=>{if(!document.hidden)this.heartbeat()},45000)}
 };
@@ -786,11 +791,13 @@ const G={
   },
 
   /* ---- play ---- */
-  play(seed,daily){
+  async play(seed,daily){
     this.isDaily=!!daily;
-    this.pz=makePuzzle(S.level,seed);
+    let onlineRound=null;
+    try{onlineRound=await Online.startRound(S.level,this.isDaily)}catch(error){}
+    this.pz=makePuzzle(S.level,onlineRound?.seed||seed);
     this.placed=[];this.hintsUsed=0;this.solved=false;
-    this.roundId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+    this.roundId=onlineRound?.id||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
     this.max=this.isDaily?this.smartTime(this.pz):this.smartTime(this.pz);
     this.time=this.max;this.started=Date.now();
     this.show("game");this.render();this.tick();

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+service_name=${SERVICE_LOG_NAME:-kalm-pich}
+install -d -o kalmpich -g kalmpich -m 0750 "/var/log/$service_name"
+exec chpst -u kalmpich:kalmpich svlogd -tt "/var/log/$service_name"

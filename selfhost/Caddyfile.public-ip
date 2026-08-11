@@ -1,0 +1,18 @@
+game.example.com {
+	encode gzip
+
+	@online path /api/online
+	reverse_proxy @online 127.0.0.1:3000
+
+	root * /var/www/kalm-pich
+	file_server
+
+	@documents path /*.html /*.webmanifest /sw.js
+	header @documents Cache-Control "no-cache"
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}

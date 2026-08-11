@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+exec 2>&1
+exec /home/mani/.local/bin/cloudflared tunnel \
+  --no-autoupdate --protocol http2 --edge-ip-version 4 \
+  --config /home/mani/.cloudflared/config.yml run

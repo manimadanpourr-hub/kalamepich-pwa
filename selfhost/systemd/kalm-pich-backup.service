@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up Kalm Pich SQLite database
+After=kalm-pich.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kalm-pich-backup

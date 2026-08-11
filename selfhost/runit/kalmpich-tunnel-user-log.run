@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+install -d -m 0750 /home/mani/.local/state/kalmpich-tunnel-log
+exec svlogd -tt /home/mani/.local/state/kalmpich-tunnel-log

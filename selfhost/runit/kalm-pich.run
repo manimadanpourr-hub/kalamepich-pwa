@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+exec 2>&1
+cd /opt/kalm-pich/server
+set -a
+. /etc/kalm-pich.env
+set +a
+exec chpst -u kalmpich:kalmpich env PYTHONDONTWRITEBYTECODE=1 \
+  /usr/bin/python3 -m gunicorn app:application \
+  --workers 1 --threads 2 --bind 127.0.0.1:3000 \
+  --timeout 20 --keep-alive 5 --max-requests 5000 --max-requests-jitter 300 \
+  --access-logfile - --error-logfile -

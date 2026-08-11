@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+exec 2>&1
+exec chpst -u caddy:caddy /usr/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
